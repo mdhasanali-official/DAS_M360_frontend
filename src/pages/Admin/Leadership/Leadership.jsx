@@ -44,174 +44,167 @@ export default function Leadership() {
 
   return (
     <div className="w-full space-y-5 pb-8 font-sans text-slate-800">
-      {/* 1. TOP HEADER BANNER (Leadership Module - Clause 5) */}
-      <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* 1. PRIME HEADER */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <span className="p-2 rounded-xl bg-white/20 backdrop-blur-md">
-              <Award className="w-6 h-6 text-white" />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Leadership Module
-            </h1>
-            <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide uppercase">
-              ISO 9001:2015 Clause 5
-            </span>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+            04 / PLAN · CLAUSE 5
           </div>
-          <p className="text-sm sm:text-base text-blue-100 font-normal leading-relaxed max-w-2xl">
-            Direction • Commitment (5.1) • Quality Policy (5.2) • Roles, Responsibilities & Authorities (5.3)
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
+            Leadership & Commitment
+          </h1>
+          <p className="text-xs sm:text-[13px] text-slate-500 mt-1">
+            Direction, Leadership Commitment (5.1), Quality Policy (5.2), and Roles, Responsibilities & Authorities (5.3).
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
           <button
-            onClick={() => setIsEditPolicyOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-semibold text-sm shadow-md transition"
+            type="button"
+            onClick={() => toast.success("Generating Leadership Commitment Report (PDF)...")}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition shadow-2xs"
           >
-            <Edit3 className="w-4 h-4" />
-            <span>Edit Policy</span>
+            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <span>Export</span>
           </button>
 
           <button
-            onClick={() => toast.success("Generating Leadership Commitment Report (PDF)...")}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-800/80 hover:bg-blue-900 text-white font-semibold text-sm border border-white/20 shadow transition"
+            type="button"
+            onClick={() => setIsEditPolicyOpen(true)}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563eb] hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition"
           >
-            <Download className="w-4 h-4" />
-            <span>Export Report</span>
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>Edit Policy</span>
           </button>
         </div>
       </div>
 
-      {/* 2. TOP 5 STAT CARDS (Exact match from screenshot) */}
+      {/* 2. TOP 5 PRIME STAT CARDS */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5" />
-          </div>
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Policies</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">5</p>
-            <p className="text-[11px] text-blue-600 font-bold mt-0.5">Active</p>
+            <p className="text-xs font-medium text-slate-500">Policies</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">05</h3>
+            <p className="text-[11px] text-slate-400 mt-1">Active directives.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <FileText className="w-4 h-4" />
+          </span>
         </div>
 
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Target className="w-5 h-5" />
-          </div>
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Quality Objectives</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">8</p>
-            <p className="text-[11px] text-emerald-600 font-bold mt-0.5">On Track</p>
+            <p className="text-xs font-medium text-slate-500">Quality objectives</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">08</h3>
+            <p className="text-[11px] text-emerald-600 font-medium mt-1">On track.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <Target className="w-4 h-4" />
+          </span>
         </div>
 
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
-            <GitFork className="w-5 h-5" />
-          </div>
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Responsibilities</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">24</p>
-            <p className="text-[11px] text-orange-600 font-bold mt-0.5">Defined</p>
+            <p className="text-xs font-medium text-slate-500">Responsibilities</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">24</h3>
+            <p className="text-[11px] text-slate-400 mt-1">Defined roles.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <GitFork className="w-4 h-4" />
+          </span>
         </div>
 
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5" />
-          </div>
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Leadership Meetings</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">12</p>
-            <p className="text-[11px] text-purple-600 font-bold mt-0.5">This Year</p>
+            <p className="text-xs font-medium text-slate-500">Meetings</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">12</h3>
+            <p className="text-[11px] text-slate-400 mt-1">Scheduled this year.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+            <Users className="w-4 h-4" />
+          </span>
         </div>
 
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5 col-span-2 sm:col-span-1">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <BarChart3 className="w-5 h-5" />
-          </div>
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between col-span-2 sm:col-span-1">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Performance</p>
-            <p className="text-xl font-black text-amber-600 mt-0.5">92%</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Achievement</p>
+            <p className="text-xs font-medium text-slate-500">Commitment</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">92%</h3>
+            <p className="text-[11px] text-slate-400 mt-1">Achievement rate.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <BarChart3 className="w-4 h-4" />
+          </span>
         </div>
       </div>
 
       {/* 3. SECTION 1 & 2: LEADERSHIP OVERVIEW (5.1) + QUALITY POLICY (5.2) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Leadership Overview (Col 6) */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100 mb-3">
-              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 font-bold text-[11px]">
                 5.1
               </span>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-slate-900">
                 Leadership & Commitment Overview
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
               Top management demonstrates commitment by establishing organizational direction, setting verified quality policies, assigning departmental roles, and driving a company-wide culture of continual improvement.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
-              <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-center">
+              <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/80 text-center">
                 <FileText className="w-4 h-4 text-rose-600 mx-auto mb-1" />
                 <p className="text-xs font-bold text-slate-800">Drive Policy</p>
-                <p className="text-[9px] text-slate-500 mt-0.5">& Direction</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">& Direction</p>
               </div>
 
-              <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-center">
+              <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/80 text-center">
                 <Target className="w-4 h-4 text-blue-600 mx-auto mb-1" />
                 <p className="text-xs font-bold text-slate-800">Set Objectives</p>
-                <p className="text-[9px] text-slate-500 mt-0.5">& Review</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">& Review</p>
               </div>
 
-              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center">
+              <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/80 text-center">
                 <Users className="w-4 h-4 text-emerald-600 mx-auto mb-1" />
                 <p className="text-xs font-bold text-slate-800">Assign Roles</p>
-                <p className="text-[9px] text-slate-500 mt-0.5">& Authorities</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">& Authorities</p>
               </div>
 
-              <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-center">
+              <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/80 text-center">
                 <BarChart3 className="w-4 h-4 text-amber-600 mx-auto mb-1" />
                 <p className="text-xs font-bold text-slate-800">Monitor</p>
-                <p className="text-[9px] text-slate-500 mt-0.5">Performance</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">Performance</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right: Quality Policy (Clause 5.2) (Col 6) */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-5 flex flex-col justify-between relative overflow-hidden">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+                <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 font-bold text-[11px]">
                   5.2
                 </span>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900">
                   Quality Policy Statement
                 </h3>
               </div>
               <button
                 onClick={() => setIsEditPolicyOpen(true)}
-                className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
               >
                 <Edit3 className="w-3.5 h-3.5" /> Edit
               </button>
             </div>
 
-            <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-100 relative mb-3">
-              <span className="text-3xl text-blue-300 font-serif absolute top-1 left-2 select-none">&ldquo;</span>
-              <p className="text-xs sm:text-sm text-slate-700 italic pl-5 leading-relaxed">
-                {qualityPolicy}
+            <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 relative mb-3">
+              <p className="text-xs sm:text-[13px] text-slate-700 italic leading-relaxed">
+                &ldquo;{qualityPolicy}&rdquo;
               </p>
-              <span className="text-3xl text-blue-300 font-serif absolute bottom-0 right-2 select-none">&rdquo;</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs pt-2 border-t border-slate-100">
@@ -238,13 +231,14 @@ export default function Leadership() {
 
       {/* 4. SECTION 3 & 4: QUALITY OBJECTIVES + ORG STRUCTURE & RESPONSIBILITIES (5.3) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Quality Objectives (Col 6) */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
-          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-            <h3 className="text-base font-bold text-slate-900">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between">
+          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-900">
               Quality Objectives (Clause 5.2 & 6.2)
             </h3>
-            <span className="text-xs font-semibold text-emerald-600">Active Goals</span>
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/70">
+              Active Goals
+            </span>
           </div>
 
           <div className="overflow-x-auto flex-1">
@@ -345,13 +339,13 @@ export default function Leadership() {
         </div>
 
         {/* Organization Structure & Hierarchy (Clause 5.3) (Col 6) */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 font-bold text-[11px]">
                 5.3
               </span>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-slate-900">
                 Organization Structure & Responsibilities
               </h3>
             </div>
@@ -363,19 +357,16 @@ export default function Leadership() {
             </button>
           </div>
 
-          {/* Org Chart Visual Tree */}
           <div className="space-y-3 my-2">
-            {/* Top Node */}
-            <div className="p-3 rounded-xl bg-blue-900 text-white text-center shadow-sm max-w-sm mx-auto">
-              <p className="text-xs font-black tracking-wide">Managing Director (MD)</p>
-              <p className="text-[10px] text-blue-200">Leadership & Strategic Direction</p>
+            <div className="p-3 rounded-xl bg-slate-900 text-white text-center shadow-2xs max-w-sm mx-auto">
+              <p className="text-xs font-bold tracking-wide">Managing Director (MD)</p>
+              <p className="text-[10px] text-slate-300">Leadership & Strategic Direction</p>
             </div>
 
-            {/* Department Nodes (4 Columns) */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-              <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-center">
-                <p className="text-[11px] font-bold text-sky-900">Quality Management</p>
-                <p className="text-[9px] text-sky-700 mt-0.5">QMS Oversight</p>
+              <div className="p-2.5 rounded-lg bg-slate-50/70 border border-slate-200/80 text-center">
+                <p className="text-[11px] font-bold text-slate-900">Quality Management</p>
+                <p className="text-[9px] text-blue-600 font-medium mt-0.5">QMS Oversight</p>
                 <div className="mt-2 text-[9px] text-slate-500 text-left space-y-0.5">
                   <p>• QMS Policy</p>
                   <p>• Objectives</p>
@@ -383,9 +374,9 @@ export default function Leadership() {
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-center">
-                <p className="text-[11px] font-bold text-emerald-900">Operations</p>
-                <p className="text-[9px] text-emerald-700 mt-0.5">Process Execution</p>
+              <div className="p-2.5 rounded-lg bg-slate-50/70 border border-slate-200/80 text-center">
+                <p className="text-[11px] font-bold text-slate-900">Operations</p>
+                <p className="text-[9px] text-emerald-600 font-medium mt-0.5">Process Execution</p>
                 <div className="mt-2 text-[9px] text-slate-500 text-left space-y-0.5">
                   <p>• Production/Service</p>
                   <p>• Process Mgmt</p>
@@ -393,9 +384,9 @@ export default function Leadership() {
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-center">
-                <p className="text-[11px] font-bold text-amber-900">Human Resources</p>
-                <p className="text-[9px] text-amber-700 mt-0.5">Competency & People</p>
+              <div className="p-2.5 rounded-lg bg-slate-50/70 border border-slate-200/80 text-center">
+                <p className="text-[11px] font-bold text-slate-900">Human Resources</p>
+                <p className="text-[9px] text-amber-600 font-medium mt-0.5">Competency & People</p>
                 <div className="mt-2 text-[9px] text-slate-500 text-left space-y-0.5">
                   <p>• Competency</p>
                   <p>• Training</p>
@@ -403,9 +394,9 @@ export default function Leadership() {
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-purple-50 border border-purple-200 text-center">
-                <p className="text-[11px] font-bold text-purple-900">Finance & Admin</p>
-                <p className="text-[9px] text-purple-700 mt-0.5">Resource Planning</p>
+              <div className="p-2.5 rounded-lg bg-slate-50/70 border border-slate-200/80 text-center">
+                <p className="text-[11px] font-bold text-slate-900">Finance & Admin</p>
+                <p className="text-[9px] text-purple-600 font-medium mt-0.5">Resource Planning</p>
                 <div className="mt-2 text-[9px] text-slate-500 text-left space-y-0.5">
                   <p>• Budgeting</p>
                   <p>• Financial Support</p>
@@ -417,10 +408,9 @@ export default function Leadership() {
         </div>
       </div>
 
-      {/* 5. SECTION 5, 6, 7: MEETINGS TABLE + ACTIONS + PERFORMANCE DONUT */}
+      {/* 5. SECTION 5, 6, 7: MEETINGS + ACTIONS + PERFORMANCE DONUT */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Leadership Meetings (Col 4) */}
-        <div className="lg:col-span-4 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide">
               Leadership Meetings (2026)

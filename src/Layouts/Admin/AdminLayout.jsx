@@ -2,16 +2,58 @@ import { useState, useEffect, useRef } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import AdminSidebar from "./AdminSidebar";
 import {
-  Search,
-  Calendar,
   Bell,
   Menu,
   LogOut,
   ChevronDown,
+  ChevronRight,
   Shield,
   HelpCircle,
+  Check,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+
+const ROUTE_BREADCRUMBS = {
+  "/admin": "Dashboard",
+  "/admin/dashboard": "Dashboard",
+  "/admin/organization": "Organization & Process Management",
+  "/admin/process": "Organization & Process Management",
+  "/admin/context": "Context of the Organization",
+  "/admin/leadership": "Leadership",
+  "/admin/planning": "Planning",
+  "/admin/risks": "Risk & Opportunity Management",
+  "/admin/resources": "Resource & Competency",
+  "/admin/documents": "Document Control",
+  "/admin/support": "Document Control",
+  "/admin/operations": "Operations",
+  "/admin/performance": "Performance Evaluation",
+  "/admin/audits": "Internal Audit",
+  "/admin/management-review": "Management Review",
+  "/admin/improvement": "Improvement & CAR (PDCA)",
+  "/admin/reports": "Reports & Analysis",
+  "/admin/master-data": "Master Data",
+  "/admin/users": "User Management",
+  "/admin/tasks": "Task Management",
+  "/admin/settings": "Settings",
+};
+
+const ISO_STANDARDS = [
+  "ISO 9001",
+  "ISO 14001",
+  "ISO 45001",
+  "ISO 27001",
+  "ISO 22000",
+  "ISO 13485",
+  "ISO 50001",
+];
+
+const DEFAULT_IMS_STANDARDS = ["ISO 9001", "ISO 14001", "ISO 45001"];
+
+const IMS_CLIENT_PRESETS = [
+  { label: "Standard Manufacturing / Services", standards: ["ISO 9001", "ISO 14001", "ISO 45001"] },
+  { label: "IT & Information Security", standards: ["ISO 9001", "ISO 27001"] },
+  { label: "Food Safety & Environment", standards: ["ISO 9001", "ISO 22000", "ISO 14001"] },
+];
 
 export default function AdminLayout() {
   const navigate = useNavigate();
@@ -20,6 +62,29 @@ export default function AdminLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [isoMenuOpen, setIsoMenuOpen] = useState(false);
+  const [selectedStandards, setSelectedStandards] = useState(() => {
+    try {
+      const saved = localStorage.getItem("activeImsStandards");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return DEFAULT_IMS_STANDARDS;
+  });
+
+  useEffect(() => {
+    const handleImsSync = (e) => {
+      if (Array.isArray(e.detail) && e.detail.length > 0) {
+        setSelectedStandards(e.detail);
+      }
+    };
+    window.addEventListener("imsStandardsUpdated", handleImsSync);
+    return () => window.removeEventListener("imsStandardsUpdated", handleImsSync);
+  }, []);
 
   // পেজ পরিবর্তনের সাথে সাথে স্ক্রল সর্বদা একদম শুরুতে (Top) নিয়ে যাওয়ার ব্যবস্থা
   useEffect(() => {
@@ -37,9 +102,11 @@ export default function AdminLayout() {
       "/admin/context": "Context & Interested Parties | DAS M360 ERP",
       "/admin/leadership": "Leadership (Clause 5) | DAS M360 ERP",
       "/admin/planning": "Planning (Clause 6) | DAS M360 ERP",
-      "/admin/process": "Process Management | DAS M360 ERP",
+      "/admin/process": "Organization & Process Management | DAS M360 ERP",
       "/admin/risks": "Risk Management | DAS M360 ERP",
       "/admin/support": "Support & Document Control | DAS M360 ERP",
+      "/admin/resources": "Resource & Competency (Clause 7) | DAS M360 ERP",
+      "/admin/documents": "Document Control (Clause 7.5) | DAS M360 ERP",
       "/admin/operations": "Operations (Clause 8) | DAS M360 ERP",
       "/admin/performance": "Performance Evaluation | DAS M360 ERP",
       "/admin/improvement": "Improvement (PDCA) | DAS M360 ERP",
@@ -54,32 +121,63 @@ export default function AdminLayout() {
     document.title = routeTitles[location.pathname] || "DAS M360 ERP | Management System";
   }, [location.pathname]);
 
-  // Retrieve logged-in user from localStorage or use default
   const storedUser = localStorage.getItem("userInfo");
-  const currentUser = storedUser
-    ? JSON.parse(storedUser)
-    : { name: "Admin", role: "System Administrator", email: "admin@dasm360.com" };
+  let currentUser = {
+    name: "Demo Administrator",
+    role: "Organization Admin",
+    email: "admin@dasm360.com",
+  };
+  if (storedUser) {
+    try {
+      const parsed = JSON.parse(storedUser);
+      currentUser = {
+        name: parsed.name || "Demo Administrator",
+        role: parsed.role || "Organization Admin",
+        email: parsed.email || "admin@dasm360.com",
+      };
+    } catch {
+      // ignore
+    }
+  }
 
-  // Current real-time dynamic date
-  const today = new Date();
-  const currentDate = today.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-  const currentDay = today.toLocaleDateString("en-US", { weekday: "long" });
+  const userInitials =
+    currentUser.name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "DA";
+
+  const currentPageLabel = ROUTE_BREADCRUMBS[location.pathname] || "Dashboard";
+
+  const imsHeaderText = `IMS (${selectedStandards.join(", ")})`;
+
+  const toggleStandard = (std) => {
+    setSelectedStandards((prev) => {
+      const exists = prev.includes(std);
+      if (exists && prev.length === 1) return prev;
+      const next = exists ? prev.filter((item) => item !== std) : [...prev, std];
+      localStorage.setItem("activeImsStandards", JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const applyStandardsPreset = (standards) => {
+    setSelectedStandards(standards);
+    localStorage.setItem("activeImsStandards", JSON.stringify(standards));
+    setIsoMenuOpen(false);
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("userToken");
     localStorage.removeItem("adminToken");
     localStorage.removeItem("userInfo");
-    toast.success("লগআউট সম্পন্ন হয়েছে");
+    toast.success("Logged out");
     navigate("/login");
   };
 
   return (
-    <div className="min-h-screen bg-[#f1f5f9] flex text-slate-800 font-sans">
-      {/* Mobile Sidebar Overlay */}
+    <div className="min-h-screen bg-[#f8fafc] flex text-slate-800 font-sans">
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -87,7 +185,6 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* Desktop / Mobile Sliding Sidebar */}
       <div
         className={`fixed top-0 bottom-0 left-0 z-50 transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
@@ -96,89 +193,145 @@ export default function AdminLayout() {
         <AdminSidebar closeSidebar={() => setSidebarOpen(false)} />
       </div>
 
-      {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 min-h-screen">
-        {/* Top Navbar (Matching Sidebar Navy Theme #0b1329) */}
-        <header className="sticky top-0 z-30 h-16 bg-[#0b1329] border-b border-slate-800/90 px-4 sm:px-6 flex items-center justify-between shadow-md">
-          {/* Left: Mobile Toggle & Clean Search Bar */}
-          <div className="flex items-center gap-3 flex-1 max-w-xl">
+      <div className="flex-1 lg:pl-[272px] flex flex-col min-w-0 min-h-screen">
+        <header className="sticky top-0 z-30 h-14 sm:h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-lg transition"
+              className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            {/* Global Search Bar (Clean White Pill on Dark Nav - Exact from screenshot) */}
-            <div className="relative w-full max-w-md hidden sm:block">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search employee, task, KPI, department..."
-                className="w-full pl-9 pr-4 py-1.5 bg-white rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 transition shadow-inner"
-              />
-            </div>
+            <nav className="flex items-center gap-2 text-xs sm:text-[13px] min-w-0">
+              <button
+                type="button"
+                onClick={() => navigate("/admin/dashboard")}
+                className="text-slate-400 hover:text-slate-600 font-medium transition shrink-0"
+              >
+                Workspace
+              </button>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+              <span className="text-slate-800 font-semibold truncate">
+                {currentPageLabel}
+              </span>
+            </nav>
           </div>
 
-          {/* Right: Date, Notifications & Admin Profile */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Date Display (Live Today's Date) */}
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/80 text-xs font-medium text-slate-200">
-              <Calendar className="w-4 h-4 text-sky-400" />
-              <div className="text-left leading-tight">
-                <span className="font-semibold text-white">{currentDate}</span>
-                <span className="text-[10px] text-slate-400 block font-normal">{currentDay}</span>
-              </div>
-            </div>
-
-            {/* Notification Bell with Badge */}
-            <button
-              onClick={() => toast("You have 5 unread audit & task alerts", { icon: "🔔" })}
-              className="relative p-2 text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-lg transition"
-            >
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center shadow-sm">
-                5
-              </span>
-            </button>
-
-            {/* User Profile Dropdown */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <div className="relative">
               <button
-                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-800/80 transition"
+                type="button"
+                onClick={() => {
+                  setIsoMenuOpen((prev) => !prev);
+                  setProfileDropdownOpen(false);
+                }}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shadow-2xs max-w-[260px] sm:max-w-none"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-sky-500 flex items-center justify-center text-white font-bold text-xs shadow-md">
-                  {currentUser.name ? currentUser.name.charAt(0) : "A"}
-                </div>
-                <div className="hidden sm:block text-left leading-tight">
-                  <p className="text-xs font-bold text-white">{currentUser.name || "Admin"}</p>
-                  <p className="text-[10px] text-slate-400">{currentUser.role || "System Administrator"}</p>
-                </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <span className="truncate">{imsHeaderText}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               </button>
 
-              {/* Profile Dropdown Menu */}
+              {isoMenuOpen && (
+                <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 text-xs">
+                  <div className="px-3 pb-1.5 mb-1 border-b border-slate-100">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Client Active Standards
+                    </p>
+                  </div>
+                  <div className="px-1.5 space-y-0.5">
+                    {ISO_STANDARDS.map((std) => {
+                      const active = selectedStandards.includes(std);
+                      return (
+                        <button
+                          key={std}
+                          type="button"
+                          onClick={() => toggleStandard(std)}
+                          className={`w-full px-2.5 py-1.5 rounded-lg text-left flex items-center justify-between hover:bg-slate-50 transition ${
+                            active ? "font-semibold text-slate-900" : "text-slate-600"
+                          }`}
+                        >
+                          <span>{std}</span>
+                          {active && (
+                            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="px-3 pt-2 mt-1.5 border-t border-slate-100">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      Client Presets
+                    </p>
+                    <div className="space-y-1">
+                      {IMS_CLIENT_PRESETS.map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => applyStandardsPreset(preset.standards)}
+                          className="w-full px-2 py-1.5 rounded-lg text-left text-[11px] text-slate-700 hover:bg-slate-100 transition truncate"
+                        >
+                          IMS ({preset.standards.join(", ")})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                toast("You have 5 unread audit & task alerts", { icon: "🔔" })
+              }
+              className="relative w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 hover:text-slate-900 transition shadow-2xs"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-red-500" />
+            </button>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileDropdownOpen((prev) => !prev);
+                  setIsoMenuOpen(false);
+                }}
+                className="flex items-center gap-1.5 p-1 rounded-lg hover:bg-slate-50 transition"
+              >
+                <div className="w-8 h-8 rounded-full bg-[#1e3a5f] text-white flex items-center justify-center font-bold text-xs shadow-2xs">
+                  {userInitials}
+                </div>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              </button>
+
               {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl border border-slate-200 py-1.5 z-50 text-xs text-slate-800">
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs text-slate-800">
                   <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/50">
-                    <p className="font-bold text-slate-900">{currentUser.name || "Admin"}</p>
-                    <p className="text-[11px] text-slate-500 truncate">{currentUser.email || "admin@dasm360.com"}</p>
+                    <p className="font-bold text-slate-900">{currentUser.name}</p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      {currentUser.email}
+                    </p>
                   </div>
                   <button
                     onClick={() => {
                       setProfileDropdownOpen(false);
-                      toast.success("Role: ISO 9001 Management Administrator");
+                      navigate("/admin/settings");
                     }}
                     className="w-full px-4 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2"
                   >
                     <Shield className="w-4 h-4 text-blue-600" />
-                    <span>Security & Permissions</span>
+                    <span>Settings & Permissions</span>
                   </button>
                   <button
                     onClick={() => {
                       setProfileDropdownOpen(false);
-                      toast("ISO Surveillance Hotline: +880 1700-000000", { icon: "📞" });
+                      toast("ISO Surveillance Hotline: +880 1700-000000", {
+                        icon: "📞",
+                      });
                     }}
                     className="w-full px-4 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2"
                   >
@@ -199,7 +352,6 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Dashboard Viewport with automatic Scroll-to-Top ref */}
         <main ref={mainRef} className="flex-1 p-4 sm:p-6 overflow-y-auto">
           <Outlet />
         </main>

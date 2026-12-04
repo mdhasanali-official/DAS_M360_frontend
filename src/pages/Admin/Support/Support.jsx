@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   LifeBuoy,
   FileText,
@@ -26,8 +26,12 @@ import {
   Check,
 } from "lucide-react";
 
-export default function Support() {
-  const [activeTab, setActiveTab] = useState("documents");
+export default function Support({ defaultTab = "documents" }) {
+  const [activeTab, setActiveTab] = useState(defaultTab);
+
+  useEffect(() => {
+    setActiveTab(defaultTab);
+  }, [defaultTab]);
   const [docSearch, setDocSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -333,39 +337,36 @@ export default function Support() {
 
   return (
     <div className="w-full space-y-5 pb-8 font-sans text-slate-800">
-      {/* 1. Header Banner */}
-      <div className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <span className="p-2 bg-white/20 backdrop-blur-md rounded-xl inline-flex text-white">
-                <LifeBuoy className="w-6 h-6" />
-              </span>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
-                Support & Documented Information
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur-md border border-white/30 uppercase tracking-wider">
-                Clause 7.1 — 7.5
-              </span>
-            </div>
-            <p className="text-blue-100 text-sm max-w-2xl leading-relaxed">
-              Manage human resources, competence matrix, infrastructure, monitoring & measuring resources (calibration), awareness, communication protocols, and complete control of documented information.
-            </p>
+      {/* 1. Header (Prime Clean Theme) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+            08 / DO · CLAUSE 7.5
           </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
+            Document Control & Support
+          </h1>
+          <p className="text-xs sm:text-[13px] text-slate-500 mt-1">
+            Control documented information (Clause 7.5), master register, competence, calibration & communication protocols.
+          </p>
+        </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setIsAddDocModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition shadow-sm active:scale-95"
-            >
-              <Plus className="w-4 h-4" />
-              Add Controlled Document
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2.5 bg-blue-800/60 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold backdrop-blur-md border border-white/20 transition active:scale-95">
-              <Download className="w-4 h-4" />
-              Export Master Register
-            </button>
-          </div>
+        <div className="flex items-center gap-2.5 self-start md:self-auto">
+          <button
+            type="button"
+            className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold transition shadow-2xs"
+          >
+            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <span>Export</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAddDocModalOpen(true)}
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-sm"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Controlled Document</span>
+          </button>
         </div>
       </div>
 

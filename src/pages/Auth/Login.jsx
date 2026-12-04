@@ -4,24 +4,6 @@ import dasLogo from "../../assets/das-logo.png";
 import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "react-hot-toast";
 
-const DEMO_USERS = [
-  {
-    role: "Company Admin",
-    email: "company@dasm360.com",
-    password: "company123",
-  },
-  {
-    role: "ISO Auditor",
-    email: "admin@dasm360.com",
-    password: "admin123",
-  },
-  {
-    role: "Employee",
-    email: "imran@dasm360.com",
-    password: "user123",
-  },
-];
-
 export default function Login() {
   const navigate = useNavigate();
 
@@ -30,12 +12,6 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-
-  const handleQuickFill = (user) => {
-    setEmail(user.email);
-    setPassword(user.password);
-    toast.success(`${user.role} তথ্য সিলেক্ট করা হয়েছে`, { duration: 1500 });
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -79,7 +55,7 @@ export default function Login() {
             />
           </div>
           <p className="text-xs text-slate-500 font-medium">
-            ISO 9001:2015 Management System Portal
+            Integrated Management System ERP.
           </p>
         </div>
 
@@ -171,29 +147,6 @@ export default function Login() {
               )}
             </button>
           </form>
-
-          {/* ডেমো ক্রেডেনশিয়ালস - সিম্পল এবং ক্লিন */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <p className="text-[11px] font-semibold text-slate-500 mb-2.5 uppercase tracking-wider text-center">
-              Demo Accounts (ক্লিক করলেই অটো-ফিল হবে)
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {DEMO_USERS.map((user) => (
-                <button
-                  key={user.role}
-                  type="button"
-                  onClick={() => handleQuickFill(user)}
-                  className={`py-1.5 px-2 rounded-md text-xs font-medium border text-center transition ${
-                    email === user.email
-                      ? "bg-blue-50 border-blue-200 text-blue-700 font-semibold"
-                      : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  {user.role}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* নিচের সিকিউরিটি ও কমপ্লায়েন্স টেক্সট */}

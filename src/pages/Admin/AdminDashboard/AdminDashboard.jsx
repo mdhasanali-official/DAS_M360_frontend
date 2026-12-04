@@ -19,6 +19,10 @@ import {
   Zap,
   Award,
   FileText,
+  ClipboardCheck,
+  FileCheck2,
+  Bell,
+  Plus,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -352,36 +356,333 @@ export default function AdminDashboard() {
     { name: "Not Achieved", value: 2, color: "#ef4444" },
   ];
 
+  const executiveKpis = [
+    {
+      title: "Overall Compliance",
+      value: "92%",
+      note: "↑ +4.2% vs last quarter",
+      noteClass: "text-emerald-600",
+      iconBg: "bg-blue-50 text-blue-600",
+      icon: ShieldCheck,
+    },
+    {
+      title: "Objectives Achievement",
+      value: "87%",
+      note: "↑ +2.8% vs last quarter",
+      noteClass: "text-emerald-600",
+      iconBg: "bg-emerald-50 text-emerald-600",
+      icon: Target,
+    },
+    {
+      title: "KPI Achievement",
+      value: "78%",
+      note: "↑ +6% vs last month",
+      noteClass: "text-emerald-600",
+      iconBg: "bg-sky-50 text-sky-600",
+      icon: TrendingUp,
+    },
+    {
+      title: "Open Risks",
+      value: "18",
+      note: "4 High Priority",
+      noteClass: "text-rose-600",
+      iconBg: "bg-amber-50 text-amber-600",
+      icon: AlertTriangle,
+    },
+    {
+      title: "Overdue Actions",
+      value: "07",
+      note: "2 Need Escalation",
+      noteClass: "text-amber-600",
+      iconBg: "bg-rose-50 text-rose-600",
+      icon: Clock,
+    },
+    {
+      title: "Open Audit Findings",
+      value: "08",
+      note: "NC: 4 | OFI: 3 | Obs: 1",
+      noteClass: "text-slate-500",
+      iconBg: "bg-purple-50 text-purple-600",
+      icon: ClipboardCheck,
+    },
+  ];
+
+  const orgPerformanceData = [
+    { month: "Jun", actual: 82, target: 85 },
+    { month: "Jul", actual: 84, target: 86 },
+    { month: "Aug", actual: 85, target: 88 },
+    { month: "Sep", actual: 88, target: 89 },
+    { month: "Oct", actual: 90, target: 90 },
+    { month: "Nov", actual: 92, target: 92 },
+  ];
+
+  const hlsPdcaProgress = [
+    { phase: "PLAN", clauses: "4 Context, 5 Leadership, 6 Planning", pct: 82, bar: "bg-blue-600" },
+    { phase: "DO", clauses: "7 Support, 8 Operations", pct: 76, bar: "bg-emerald-500" },
+    { phase: "CHECK", clauses: "9 Performance Evaluation", pct: 68, bar: "bg-amber-500" },
+    { phase: "ACT", clauses: "10 Improvement", pct: 71, bar: "bg-purple-600" },
+  ];
+
+  const topObjectives = [
+    { id: 1, title: "Employee Competency", target: "90%", actual: "72%", status: "Delayed", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+    { id: 2, title: "Market Expansion", target: "3 Markets", actual: "1 Market", status: "Delayed", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+    { id: 3, title: "Customer Satisfaction", target: "95%", actual: "91%", status: "At Risk", badge: "bg-rose-50 text-rose-700 border-rose-200" },
+    { id: 4, title: "On-Time Delivery", target: "98%", actual: "94%", status: "On Track", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+    { id: 5, title: "Sales Revenue Growth", target: "20%", actual: "18%", status: "On Track", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  ];
+
+  const managementAttentionAreas = [
+    { count: "03", title: "Delayed Strategic Objectives", desc: "Objectives behind schedule (Competency, Market)", to: "/admin/planning", tone: "border-amber-200/80" },
+    { count: "04", title: "High-Risk Issues", desc: "Critical risks needing action (Supplier, Equipment)", to: "/admin/risks", tone: "border-rose-200/80" },
+    { count: "06", title: "Pending Approvals", desc: "Documents / plans awaiting sign-off", to: "/admin/documents", tone: "border-blue-200/80" },
+    { count: "08", title: "Open Audit Findings", desc: "NC: 4 | OFI: 3 | Observation: 1", to: "/admin/audits", tone: "border-purple-200/80" },
+    { count: "05", title: "Overdue CAPA", desc: "Corrective actions past target date", to: "/admin/improvement", tone: "border-rose-200/80" },
+    { count: "03", title: "Resource Requirements", desc: "Manpower, equipment & training approvals", to: "/admin/resources", tone: "border-sky-200/80" },
+  ];
+
+  const recentAlerts = [
+    { level: "High", title: "Employee competency objective at 72% (Target: 90%)", time: "2h ago", badge: "bg-rose-50 text-rose-700 border-rose-200" },
+    { level: "High", title: "Single-vendor alloy supplier lead-time alert", time: "4h ago", badge: "bg-rose-50 text-rose-700 border-rose-200" },
+    { level: "Medium", title: "3 controlled documents pending Director sign-off", time: "6h ago", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+    { level: "Info", title: "Management Review dossier inputs compiled (9.3)", time: "1d ago", badge: "bg-blue-50 text-blue-700 border-blue-200" },
+  ];
+
+  const managementDecisions = [
+    { id: 1, title: "Approve additional manpower for QC department", due: "30 Nov 2026" },
+    { id: 2, title: "Approve purchase of automated Line 2 packing unit", due: "02 Dec 2026" },
+    { id: 3, title: "Approve dual-sourcing supplier backup agreement", due: "05 Dec 2026" },
+    { id: 4, title: "Review CE Mark export compliance audit readiness", due: "08 Dec 2026" },
+  ];
+
   return (
     <div className="space-y-5 pb-8 font-sans">
-      {/* 1. TOP STAT CARDS (6 Cards Row) */}
+      {/* PRIME EXECUTIVE HEADER */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+            OVERVIEW / MANAGEMENT SYSTEM
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
+            Executive Dashboard
+          </h1>
+          <p className="text-xs sm:text-[13px] text-slate-500 mt-0.5">
+            Monitor organizational performance, compliance, and management-system health.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <div className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 shadow-2xs">
+            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+            <span>{selectedDate}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate("/admin/management-review")}
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-sm"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Management Review</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 1. PRIME EXECUTIVE KPI SUMMARY CARDS */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        {stats.map((s) => {
-          const Icon = s.icon;
+        {executiveKpis.map((kpi) => {
+          const Icon = kpi.icon;
           return (
             <div
-              key={s.title}
-              className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-sm hover:shadow-md transition"
+              key={kpi.title}
+              className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between"
             >
-              <div className="flex items-center gap-3 mb-2">
-                <div className={`w-9 h-9 rounded-lg ${s.iconBg} text-white flex items-center justify-center shrink-0 shadow-sm`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-slate-500 truncate leading-tight">{s.title}</p>
-                  <p className="text-xl font-bold text-slate-900 leading-none mt-0.5">{s.value}</p>
-                </div>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[11px] font-medium text-slate-500 leading-tight">{kpi.title}</p>
+                <span className={`w-7 h-7 rounded-lg ${kpi.iconBg} flex items-center justify-center shrink-0`}>
+                  <Icon className="w-3.5 h-3.5" />
+                </span>
               </div>
-              <div className="flex items-center gap-1 text-[11px]">
-                <span className="font-bold text-emerald-600">{s.change}</span>
-                <span className="text-slate-400 truncate">{s.subtitle}</span>
+              <div className="mt-2">
+                <p className="text-2xl font-bold text-slate-900 tabular-nums leading-none">{kpi.value}</p>
+                <p className={`text-[10.5px] font-semibold mt-1.5 ${kpi.noteClass}`}>{kpi.note}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* STRATEGIC ROADMAP EXECUTION & MONTHLY TRAJECTORY BAR CHART (HIGHLY GRAPHICAL & 100% ENGLISH) */}
+      {/* PRIME SECTION 1: ORGANIZATIONAL PERFORMANCE + HLS & PDCA PROGRESS + OBJECTIVES */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Organizational Performance & System Status (Col 5) */}
+        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Organizational Performance</h3>
+                <p className="text-[11px] text-slate-400">Actual compliance vs target trend</p>
+              </div>
+              <div className="flex items-center gap-2.5 text-[10.5px]">
+                <span className="flex items-center gap-1 text-slate-600 font-medium">
+                  <span className="w-2 h-2 rounded-xs bg-[#2563eb]" /> Actual
+                </span>
+                <span className="flex items-center gap-1 text-slate-500 font-medium">
+                  <span className="w-2 h-2 rounded-xs bg-slate-300" /> Target
+                </span>
+              </div>
+            </div>
+
+            <div className="w-full h-44">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={orgPerformanceData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#64748b" }} axisLine={false} tickLine={false} />
+                  <YAxis domain={[50, 100]} tick={{ fontSize: 10, fill: "#94a3b8" }} unit="%" axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ backgroundColor: "#fff", borderRadius: "8px", border: "1px solid #e2e8f0", fontSize: "11px" }} />
+                  <Bar dataKey="actual" fill="#2563eb" radius={[4, 4, 0, 0]} barSize={12} />
+                  <Bar dataKey="target" fill="#cbd5e1" radius={[4, 4, 0, 0]} barSize={12} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-4 gap-2 text-center">
+            <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="text-sm font-bold text-slate-900 tabular-nums">12</div>
+              <div className="text-[10px] text-slate-500">Audits</div>
+            </div>
+            <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="text-sm font-bold text-rose-600 tabular-nums">04</div>
+              <div className="text-[10px] text-slate-500">Open NCs</div>
+            </div>
+            <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="text-sm font-bold text-blue-600 tabular-nums">06</div>
+              <div className="text-[10px] text-slate-500">CAPA</div>
+            </div>
+            <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="text-sm font-bold text-emerald-600 tabular-nums">82%</div>
+              <div className="text-[10px] text-slate-500">Readiness</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Middle: HLS & PDCA Progress (Col 3) */}
+        <div className="lg:col-span-3 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">HLS & PDCA Progress</h3>
+                <p className="text-[11px] text-slate-400">ISO Annex SL alignment</p>
+              </div>
+            </div>
+
+            <div className="space-y-3.5 mt-3">
+              {hlsPdcaProgress.map((row) => (
+                <div key={row.phase}>
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <div>
+                      <span className="font-bold text-slate-800">{row.phase}</span>
+                      <span className="text-[10px] text-slate-400 block">{row.clauses}</span>
+                    </div>
+                    <span className="font-bold text-slate-900 tabular-nums">{row.pct}%</span>
+                  </div>
+                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div style={{ width: `${row.pct}%` }} className={`h-full rounded-full ${row.bar}`} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => navigate("/admin/audits")}
+            className="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-blue-600 hover:underline flex items-center justify-between w-full"
+          >
+            <span>Inspect Clause Compliance</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Right: Objectives Achievement Top 5 (Col 4) */}
+        <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between">
+          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Objectives Achievement (Top 5)</h3>
+              <p className="text-[11px] text-slate-400">Strategic KPI vs target tracking</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/admin/planning")}
+              className="text-[11px] font-semibold text-blue-600 hover:underline"
+            >
+              View All
+            </button>
+          </div>
+
+          <div className="overflow-x-auto flex-1">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 text-[10.5px] font-medium text-slate-400 bg-slate-50/40">
+                  <th className="py-2 px-3">Objective</th>
+                  <th className="py-2 px-2 text-center">Target</th>
+                  <th className="py-2 px-2 text-center">Actual</th>
+                  <th className="py-2 px-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {topObjectives.map((obj) => (
+                  <tr key={obj.id} className="hover:bg-slate-50/60">
+                    <td className="py-2.5 px-3 font-semibold text-slate-800 text-[11.5px]">{obj.title}</td>
+                    <td className="py-2.5 px-2 text-center text-slate-500 text-[11px]">{obj.target}</td>
+                    <td className="py-2.5 px-2 text-center font-bold text-slate-800 text-[11px]">{obj.actual}</td>
+                    <td className="py-2.5 px-3 text-right">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${obj.badge}`}>
+                        {obj.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* MANAGEMENT ATTENTION BAR */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div className="px-4 sm:px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+              Management Attention — Key issues requiring management decision and intervention
+            </h3>
+          </div>
+          <span className="text-[11px] font-semibold text-slate-500 shrink-0">
+            6 Action Areas · 29 Items
+          </span>
+        </div>
+
+        <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          {managementAttentionAreas.map((area) => (
+            <button
+              key={area.title}
+              type="button"
+              onClick={() => navigate(area.to)}
+              className={`p-3 rounded-xl bg-slate-50/50 hover:bg-slate-50 border ${area.tone} text-left flex flex-col justify-between transition`}
+            >
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-lg font-bold text-slate-900 tabular-nums">{area.count}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                </div>
+                <div className="text-xs font-bold text-slate-800 leading-snug">{area.title}</div>
+                <p className="text-[10.5px] text-slate-500 mt-1 leading-snug">{area.desc}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. PRESERVED STRATEGIC TRAJECTORY CHART & MRM DECISION PIPELINE (SECTION ②) */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         {/* Top Header Strip */}
         <div className="p-4 sm:p-5 border-b border-slate-150 bg-slate-50/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -903,7 +1204,69 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* 2. MIDDLE ROW: 3 VISUAL OVERVIEW CARDS */}
+      {/* RECENT ALERTS & PENDING MANAGEMENT DECISIONS */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 sm:p-5">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Bell className="w-4 h-4 text-blue-600" />
+              <h3 className="text-sm font-bold text-slate-900">Recent Management Alerts</h3>
+            </div>
+            <span className="text-[11px] text-slate-400">Live feed</span>
+          </div>
+          <div className="space-y-2">
+            {recentAlerts.map((al) => (
+              <div key={al.title} className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/40 flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 ${al.badge}`}>
+                    {al.level}
+                  </span>
+                  <span className="font-medium text-slate-800 truncate">{al.title}</span>
+                </div>
+                <span className="text-[10.5px] text-slate-400 shrink-0">{al.time}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <FileCheck2 className="w-4 h-4 text-emerald-600" />
+              <h3 className="text-sm font-bold text-slate-900">Management Decisions (Pending)</h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/admin/management-review")}
+              className="text-[11px] font-semibold text-blue-600 hover:underline"
+            >
+              Open MRM
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 text-[10.5px] font-medium text-slate-400 bg-slate-50/40">
+                  <th className="py-2 px-4 w-8">#</th>
+                  <th className="py-2 px-3">Decision / Action Required</th>
+                  <th className="py-2 px-4 text-right">Due Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {managementDecisions.map((d) => (
+                  <tr key={d.id} className="hover:bg-slate-50/60">
+                    <td className="py-2.5 px-4 text-slate-400 font-medium">{d.id}</td>
+                    <td className="py-2.5 px-3 font-medium text-slate-800">{d.title}</td>
+                    <td className="py-2.5 px-4 text-right text-slate-500 whitespace-nowrap">{d.due}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* OPERATIONAL OVERVIEW CHARTS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Card 1: Task Status Overview (Donut Chart) */}
         <div className="lg:col-span-4 bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">

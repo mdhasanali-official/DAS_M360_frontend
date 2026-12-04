@@ -9,6 +9,7 @@ import Performance from "./pages/Admin/Performance/Performance";
 import Improvement from "./pages/Admin/Improvement/Improvement";
 import Leadership from "./pages/Admin/Leadership/Leadership";
 import Support from "./pages/Admin/Support/Support";
+import Resources from "./pages/Admin/Resources/Resources";
 import Process from "./pages/Admin/Process/Process";
 import Risks from "./pages/Admin/Risks/Risks";
 import Audits from "./pages/Admin/Audits/Audits";
@@ -98,6 +99,14 @@ export const router = createBrowserRouter([
       {
         path: "support",
         element: <Support />,
+      },
+      {
+        path: "resources",
+        element: <Resources />,
+      },
+      {
+        path: "documents",
+        element: <Support defaultTab="documents" />,
       },
       {
         path: "operations",

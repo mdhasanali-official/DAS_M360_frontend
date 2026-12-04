@@ -130,104 +130,101 @@ export default function Planning() {
 
   return (
     <div className="w-full space-y-5 pb-8 font-sans text-slate-800">
-      {/* 1. TOP HEADER BANNER (Planning Module - Clause 6) */}
-      <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* 1. PRIME HEADER */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <span className="p-2 rounded-xl bg-white/20 backdrop-blur-md">
-              <CalendarDays className="w-6 h-6 text-white" />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Planning Module
-            </h1>
-            <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide uppercase">
-              ISO 9001:2015 Clause 6
-            </span>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+            05 / PLAN · CLAUSE 6
           </div>
-          <p className="text-sm sm:text-base text-blue-100 font-normal leading-relaxed max-w-2xl">
-            Understand Context • Determine Risks & Opportunities • Set Quality Objectives • Plan Actions • Multi-Year Strategic Roadmaps (2026–2030)
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
+            Planning & Strategic Objectives
+          </h1>
+          <p className="text-xs sm:text-[13px] text-slate-500 mt-1">
+            Determine Risks & Opportunities (6.1), Set Quality Objectives (6.2), and Manage Multi-Year Roadmaps (2026–2030).
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
           <button
-            onClick={() => setIsAddPlanModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-semibold text-sm shadow-md transition"
+            type="button"
+            onClick={() => toast.success("Generating ISO Audit Planning Report (PDF)...")}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition shadow-2xs"
           >
-            <Plus className="w-4 h-4" />
+            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <span>Export</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsAddPlanModalOpen(true)}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563eb] hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition"
+          >
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Action Plan</span>
           </button>
-
-          <button
-            onClick={() => toast.success("Generating ISO Audit Planning Report (PDF)...")}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-800/80 hover:bg-blue-900 text-white font-semibold text-sm border border-white/20 shadow transition"
-          >
-            <Download className="w-4 h-4" />
-            <span>Export Plan</span>
-          </button>
         </div>
       </div>
 
-      {/* 2. TOP STAT METRICS (Exact match from screenshot: 8 Objectives, 3 High Risk, 24 Actions, 20 KPIs) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Target className="w-6 h-6" />
-          </div>
+      {/* 2. TOP STAT METRICS (PRIME STYLE) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Strategic Objectives</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">8</p>
-            <p className="text-xs text-emerald-600 font-semibold mt-0.5">6 On Track</p>
+            <p className="text-xs font-medium text-slate-500">Strategic objectives</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">08</h3>
+            <p className="text-[11px] text-emerald-600 font-medium mt-1">6 on track.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <Target className="w-4 h-4" />
+          </span>
         </div>
 
-        <div className="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-6 h-6" />
-          </div>
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">High Risk Areas</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">3</p>
-            <p className="text-xs text-rose-600 font-semibold mt-0.5">Action Required</p>
+            <p className="text-xs font-medium text-slate-500">High risk areas</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">03</h3>
+            <p className="text-[11px] text-rose-600 font-medium mt-1">Action required.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-4 h-4" />
+          </span>
         </div>
 
-        <div className="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <ClipboardList className="w-6 h-6" />
-          </div>
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Action Plans</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">24</p>
-            <p className="text-xs text-blue-600 font-semibold mt-0.5">18 In Progress</p>
+            <p className="text-xs font-medium text-slate-500">Action plans</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">24</h3>
+            <p className="text-[11px] text-slate-400 mt-1">18 in progress.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <ClipboardList className="w-4 h-4" />
+          </span>
         </div>
 
-        <div className="bg-white rounded-xl p-5 border border-slate-200/90 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <TrendingUp className="w-6 h-6" />
-          </div>
+        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">KPI Targets</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">20</p>
-            <p className="text-xs text-purple-600 font-semibold mt-0.5">85% On Track</p>
+            <p className="text-xs font-medium text-slate-500">KPI targets</p>
+            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">20</h3>
+            <p className="text-[11px] text-slate-400 mt-1">85% on track.</p>
           </div>
+          <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+            <TrendingUp className="w-4 h-4" />
+          </span>
         </div>
       </div>
 
-      {/* 3. CORE SECTION: MULTI-YEAR STRATEGIC PLAN (2026, 2027, 2028, 2029, 2030) */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+      {/* 3. CORE SECTION: MULTI-YEAR STRATEGIC PLAN */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
-                5
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 font-bold text-[11px]">
+                6.2
               </span>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-slate-900">
                 Multi-Year Strategic Plan (Roadmap 2026–2030)
               </h2>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-400 mt-0.5">
               Multi-year organizational initiatives, strategic objectives and ISO surveillance audit readiness
             </p>
           </div>
@@ -285,19 +282,19 @@ export default function Planning() {
         </div>
       </div>
 
-      {/* 3.1 ANNUAL STRATEGIC PRIORITIES & ACTION TARGETS (CLEAN ERP DESIGN) */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+      {/* 3.1 ANNUAL STRATEGIC PRIORITIES & ACTION TARGETS (PRIME CLEAN DESIGN) */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 font-bold text-[11px]">
                 6.1
               </span>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-slate-900">
                 Key Strategic Priorities & Action Targets (Next Year)
               </h2>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               Top organizational focus areas to improve operations, expand markets, and achieve targets
             </p>
           </div>
@@ -423,15 +420,15 @@ export default function Planning() {
       {/* 4. ROW 3: RISKS & OPPORTUNITIES (6.1) + QUALITY OBJECTIVES (6.2) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Risk & Opportunity Assessment (Clause 6.1) (Col 6) */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 font-bold text-[11px]">
                 6.1
               </span>
               <div>
-                <h3 className="text-base font-bold text-slate-900">Risk & Opportunity Assessment</h3>
-                <p className="text-xs text-slate-500">Likelihood × Impact matrix evaluation</p>
+                <h3 className="text-sm font-bold text-slate-900">Risk & Opportunity Assessment</h3>
+                <p className="text-xs text-slate-400">Likelihood × Impact matrix evaluation</p>
               </div>
             </div>
             <button
@@ -483,15 +480,15 @@ export default function Planning() {
         </div>
 
         {/* Right: Quality Objectives (Clause 6.2) (Col 6) */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 font-bold text-[11px]">
                 6.2
               </span>
               <div>
-                <h3 className="text-base font-bold text-slate-900">Quality Objectives (2026)</h3>
-                <p className="text-xs text-slate-500">Measurable quality targets & progress percentage</p>
+                <h3 className="text-sm font-bold text-slate-900">Quality Objectives (2026)</h3>
+                <p className="text-xs text-slate-400">Measurable quality targets & progress percentage</p>
               </div>
             </div>
             <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
@@ -529,15 +526,15 @@ export default function Planning() {
       {/* 5. ROW 4: PLANNING OF ACTIONS (6.3) + KPI CHART & MANAGEMENT REVIEW INPUTS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Planning of Actions (Clause 6.3) (Col 7) */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+        <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+          <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 font-bold text-[11px]">
                 6.3
               </span>
               <div>
-                <h3 className="text-base font-bold text-slate-900">Planning of Actions & Changes</h3>
-                <p className="text-xs text-slate-500">Ownership, timelines and deliverables</p>
+                <h3 className="text-sm font-bold text-slate-900">Planning of Actions & Changes</h3>
+                <p className="text-xs text-slate-400">Ownership, timelines and deliverables</p>
               </div>
             </div>
             <button
