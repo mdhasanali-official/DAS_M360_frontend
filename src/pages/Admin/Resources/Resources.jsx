@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import StatCard from "../../../components/StatCard";
 
 const INITIAL_RESOURCE_TABS_DATA = {
   register: [
@@ -297,50 +298,11 @@ export default function Resources() {
       </div>
 
       {/* Top 4 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Employees</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">42</h3>
-            <p className="text-[11px] text-slate-400 mt-1">Across all sites</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-            <Activity className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Competency gaps</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">07</h3>
-            <p className="text-[11px] text-slate-400 mt-1">Require development</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <Activity className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Training completion</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">86%</h3>
-            <p className="text-[11px] text-slate-400 mt-1">Current training plan</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Activity className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Resources to review</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">05</h3>
-            <p className="text-[11px] text-slate-400 mt-1">Equipment / infrastructure</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-            <Activity className="w-4 h-4" />
-          </span>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <StatCard title="Employees" value="42" subtitle="Across all sites" icon={Activity} tone="blue" />
+        <StatCard title="Competency gaps" value="07" subtitle="Require development" icon={Activity} tone="emerald" />
+        <StatCard title="Training completion" value="86%" subtitle="Current training plan" icon={Activity} tone="amber" />
+        <StatCard title="Resources to review" value="05" subtitle="Equipment / infrastructure" icon={Activity} tone="purple" />
       </div>
 
       {/* Main Workspace Card */}

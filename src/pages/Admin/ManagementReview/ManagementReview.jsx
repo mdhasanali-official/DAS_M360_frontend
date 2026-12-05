@@ -18,6 +18,7 @@ import {
   X,
   Check,
 } from "lucide-react";
+import StatCard from "../../../components/StatCard";
 
 export default function ManagementReview() {
   const [activeTab, setActiveTab] = useState("meetings");
@@ -248,84 +249,13 @@ export default function ManagementReview() {
       </div>
 
       {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
-            <Calendar className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              MRM Frequency
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">Bi-Annual</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">H1 & H2 Completed</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Clause 9.3.2 Inputs
-            </p>
-            <h3 className="text-xl font-bold text-emerald-600">12 / 12</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">100% Mandated Items</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              MRM Outputs
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">{actionItems.length}</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Strategic Actions</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
-            <Award className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Action Closure
-            </p>
-            <h3 className="text-xl font-bold text-emerald-600">75%</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">6 Closed, 2 Active</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-purple-50 text-purple-600">
-            <UsersRound className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Attendance
-            </p>
-            <h3 className="text-xl font-bold text-purple-600">100%</h3>
-            <p className="text-[10px] text-slate-400 font-medium">All HODs Present</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              ISO Compliance
-            </p>
-            <h3 className="text-base font-bold text-emerald-600">Audited</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Clause 9.3 Compliant</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+        <StatCard title="MRM Frequency" value="Bi-Annual" subtitle="H1 & H2 Completed" icon={Calendar} tone="blue" />
+        <StatCard title="Clause 9.3.2 Inputs" value="12 / 12" subtitle="100% Mandated Items" icon={CheckCircle2} tone="emerald" />
+        <StatCard title="MRM Outputs" value={actionItems.length} subtitle="Strategic Actions" icon={Layers} tone="indigo" />
+        <StatCard title="Action Closure" value="75%" subtitle="6 Closed, 2 Active" icon={Award} tone="sky" />
+        <StatCard title="Attendance" value="100%" subtitle="All HODs Present" icon={UsersRound} tone="purple" />
+        <StatCard title="ISO Compliance" value="Audited" subtitle="Clause 9.3 Compliant" icon={ShieldCheck} tone="teal" />
       </div>
 
       {/* 3. Navigation Tabs */}

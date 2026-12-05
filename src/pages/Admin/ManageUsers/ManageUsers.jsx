@@ -19,6 +19,7 @@ import {
   UserCheck,
   UserX,
 } from "lucide-react";
+import StatCard from "../../../components/StatCard";
 
 export default function ManageUsers() {
   const navigate = useNavigate();
@@ -184,84 +185,13 @@ export default function ManageUsers() {
       </div>
 
       {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
-            <Users className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Total Users
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">{users.length}</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">All Registered</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-purple-50 text-purple-600">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Company Admin
-            </p>
-            <h3 className="text-xl font-bold text-purple-600">1</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Full Governance</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
-            <Award className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              ISO Auditors
-            </p>
-            <h3 className="text-xl font-bold text-indigo-600">1</h3>
-            <p className="text-[10px] text-indigo-600 font-medium">Inspection Role</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
-            <Building className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Dept Leads
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">2</h3>
-            <p className="text-[10px] text-teal-600 font-medium">Sales & Ops</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
-            <UserCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Verified Emails
-            </p>
-            <h3 className="text-xl font-bold text-emerald-600">100%</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">MFA Ready</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Security Status
-            </p>
-            <h3 className="text-base font-bold text-emerald-600">Optimal</h3>
-            <p className="text-[10px] text-slate-400 font-medium">ISO 27001 Aligned</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+        <StatCard title="Total Users" value={users.length} subtitle="All Registered" icon={Users} tone="blue" />
+        <StatCard title="Company Admin" value="1" subtitle="Full Governance" icon={ShieldCheck} tone="purple" />
+        <StatCard title="ISO Auditors" value="1" subtitle="Inspection Role" icon={Award} tone="indigo" />
+        <StatCard title="Dept Leads" value="2" subtitle="Sales & Ops" icon={Building} tone="teal" />
+        <StatCard title="Verified Emails" value="100%" subtitle="MFA Ready" icon={UserCheck} tone="emerald" />
+        <StatCard title="Security Status" value="Optimal" subtitle="ISO 27001 Aligned" icon={ShieldCheck} tone="sky" />
       </div>
 
       {/* 3. Search & Filter Bar */}

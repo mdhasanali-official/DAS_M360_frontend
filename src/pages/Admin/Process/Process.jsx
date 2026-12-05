@@ -22,6 +22,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import StatCard from "../../../components/StatCard";
 
 const INITIAL_SETUP_RECORDS = {
   profile: [
@@ -567,58 +568,11 @@ export default function Process() {
       {activeModuleTab === "setup" && (
         <div className="space-y-5">
           {/* Top 4 KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Active sites</p>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">
-                  {String(setupRecords.sites.length).padStart(2, "0")}
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-1">Across operating locations.</p>
-              </div>
-              <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <Activity className="w-4 h-4" />
-              </span>
-            </div>
-
-            <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Departments</p>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">
-                  08
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-1">Configured departments.</p>
-              </div>
-              <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <Activity className="w-4 h-4" />
-              </span>
-            </div>
-
-            <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Users</p>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">
-                  42
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-1">Active user accounts.</p>
-              </div>
-              <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                <Activity className="w-4 h-4" />
-              </span>
-            </div>
-
-            <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Standards</p>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">
-                  {String(setupRecords.standards.length).padStart(2, "0")}
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-1">Selected for this workspace.</p>
-              </div>
-              <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                <Activity className="w-4 h-4" />
-              </span>
-            </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <StatCard title="Active sites" value={String(setupRecords.sites.length).padStart(2, "0")} subtitle="Across operating locations." icon={Activity} tone="blue" />
+            <StatCard title="Departments" value="08" subtitle="Configured departments." icon={Activity} tone="emerald" />
+            <StatCard title="Users" value="42" subtitle="Active user accounts." icon={Activity} tone="amber" />
+            <StatCard title="Standards" value={String(setupRecords.standards.length).padStart(2, "0")} subtitle="Selected for this workspace." icon={Activity} tone="purple" />
           </div>
 
           {/* Organization Setup Workspace Card */}
@@ -1003,56 +957,11 @@ export default function Process() {
       {activeModuleTab === "process" && (
         <div className="space-y-5">
           {/* Stat Summary Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Total Processes</p>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
-                  {String(processes.length).padStart(2, "0")}
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Mapped & active</p>
-              </div>
-              <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <Layers className="w-4 h-4" />
-              </span>
-            </div>
-
-            <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Core (COP)</p>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
-                  {String(processes.filter((p) => p.category === "Core").length).padStart(2, "0")}
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Customer oriented</p>
-              </div>
-              <span className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <GitFork className="w-4 h-4" />
-              </span>
-            </div>
-
-            <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Management & Support</p>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
-                  {String(processes.filter((p) => p.category !== "Core").length).padStart(2, "0")}
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">MGT & SUP processes</p>
-              </div>
-              <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <Activity className="w-4 h-4" />
-              </span>
-            </div>
-
-            <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Avg KPI Health</p>
-                <h3 className="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">91.8%</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Target &gt; 85%</p>
-              </div>
-              <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                <Activity className="w-4 h-4" />
-              </span>
-            </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <StatCard title="Total Processes" value={String(processes.length).padStart(2, "0")} subtitle="Mapped & active" icon={Layers} tone="blue" />
+            <StatCard title="Core (COP)" value={String(processes.filter((p) => p.category === "Core").length).padStart(2, "0")} subtitle="Customer oriented" icon={GitFork} tone="indigo" />
+            <StatCard title="Management & Support" value={String(processes.filter((p) => p.category !== "Core").length).padStart(2, "0")} subtitle="MGT & SUP processes" icon={Activity} tone="emerald" />
+            <StatCard title="Avg KPI Health" value="91.8%" subtitle="Target > 85%" icon={Activity} tone="purple" />
           </div>
 
           {/* Sub-view switcher inside Process Management: 4.4 Process Interaction Map | COP Cards | Process Manual */}

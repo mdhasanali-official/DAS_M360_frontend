@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ChevronDown,
+  ChevronUp,
   LayoutGrid,
   Building2,
   Network,
@@ -28,8 +29,8 @@ import appLogo from "../../assets/logo.jpeg";
 const CLIENT_WORKSPACES = [
   {
     id: "site-01",
-    name: "Northstar Services Ltd.",
-    short: "N",
+    name: "Heidelberg Materials",
+    short: "H",
     siteNo: "Site No: 01",
     sitesSummary: "3 sites",
     standards: ["ISO 9001", "ISO 14001", "ISO 45001"],
@@ -140,11 +141,121 @@ export default function AdminSidebar({ closeSidebar }) {
   const navigate = useNavigate();
 
   const [siteMenuOpen, setSiteMenuOpen] = useState(false);
+  const navScrollRef = useRef(null);
+  const trackRef = useRef(null);
+  const [isDraggingThumb, setIsDraggingThumb] = useState(false);
+  const [scrollState, setScrollState] = useState({
+    hasOverflow: false,
+    thumbHeightPct: 45,
+    thumbTopPct: 0,
+    isAtTop: true,
+    isAtBottom: false,
+  });
+
+  const updateScrollState = () => {
+    const el = navScrollRef.current;
+    if (!el) return;
+    const { scrollTop, scrollHeight, clientHeight } = el;
+    const maxScroll = Math.max(0, scrollHeight - clientHeight);
+    const hasOverflow = maxScroll > 4;
+    if (!hasOverflow) {
+      setScrollState((prev) =>
+        prev.hasOverflow
+          ? {
+              hasOverflow: false,
+              thumbHeightPct: 100,
+              thumbTopPct: 0,
+              isAtTop: true,
+              isAtBottom: true,
+            }
+          : prev
+      );
+      return;
+    }
+
+    const rawHeightPct = (clientHeight / scrollHeight) * 100;
+    const thumbHeightPct = Math.min(82, Math.max(24, rawHeightPct));
+    const availablePct = 100 - thumbHeightPct;
+    const thumbTopPct = (scrollTop / maxScroll) * availablePct;
+
+    setScrollState({
+      hasOverflow: true,
+      thumbHeightPct,
+      thumbTopPct,
+      isAtTop: scrollTop <= 2,
+      isAtBottom: scrollTop >= maxScroll - 2,
+    });
+  };
+
+  useEffect(() => {
+    updateScrollState();
+    const el = navScrollRef.current;
+    if (!el) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateScrollState();
+    });
+    resizeObserver.observe(el);
+    window.addEventListener("resize", updateScrollState);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [location.pathname]);
+
+  const handleThumbPointerDown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const el = navScrollRef.current;
+    const track = trackRef.current;
+    if (!el || !track) return;
+
+    const startY = e.clientY;
+    const startScrollTop = el.scrollTop;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    const usableTrackPx = track.clientHeight * (1 - scrollState.thumbHeightPct / 100);
+    if (maxScroll <= 0 || usableTrackPx <= 0) return;
+
+    setIsDraggingThumb(true);
+
+    const onPointerMove = (moveEvent) => {
+      const deltaY = moveEvent.clientY - startY;
+      el.scrollTop = startScrollTop + (deltaY / usableTrackPx) * maxScroll;
+    };
+
+    const onPointerUp = () => {
+      setIsDraggingThumb(false);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+  };
+
+  const handleTrackClick = (e) => {
+    if (e.target !== trackRef.current) return;
+    const el = navScrollRef.current;
+    const track = trackRef.current;
+    if (!el || !track) return;
+
+    const rect = track.getBoundingClientRect();
+    const clickRatio = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    el.scrollTo({ top: clickRatio * maxScroll, behavior: "smooth" });
+  };
+
+  const nudgeScroll = (delta) => {
+    navScrollRef.current?.scrollBy({ top: delta, behavior: "smooth" });
+  };
   const [selectedSite, setSelectedSite] = useState(() => {
     const saved = localStorage.getItem("activeWorkspaceSite");
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        const matched = CLIENT_WORKSPACES.find((site) => site.id === parsed?.id);
+        return matched || CLIENT_WORKSPACES[0];
       } catch {
         return CLIENT_WORKSPACES[0];
       }
@@ -200,7 +311,7 @@ export default function AdminSidebar({ closeSidebar }) {
         key={item.to}
         to={item.to}
         onClick={closeSidebar}
-        className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all duration-150 ${
+        className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 ${
           isActive
             ? "bg-[#253b61] text-white font-semibold shadow-sm border border-[#345182]/60"
             : "text-slate-300/90 hover:bg-slate-800/50 hover:text-white border border-transparent"
@@ -225,7 +336,7 @@ export default function AdminSidebar({ closeSidebar }) {
   };
 
   return (
-    <aside className="w-[272px] h-screen bg-[#0d1526] text-slate-300 flex flex-col border-r border-slate-800/90 select-none">
+    <aside className="w-[272px] lg:w-[248px] xl:w-[264px] h-screen bg-[#0d1526] text-slate-300 flex flex-col border-r border-slate-800/90 select-none">
       {/* Top Brand Header (AS Prime / DAS M360 style) */}
       <div className="px-3.5 py-4 border-b border-slate-800/80 flex items-center justify-between gap-2">
         <div
@@ -246,8 +357,8 @@ export default function AdminSidebar({ closeSidebar }) {
             <div className="text-[17px] font-bold tracking-tight text-white truncate">
               DAS M360
             </div>
-            <div className="text-[8.5px] font-semibold tracking-[0.12em] text-slate-400 uppercase mt-1 truncate">
-              INTEGRATED MANAGEMENT
+            <div className="text-[8px] font-semibold tracking-[0.09em] text-slate-400 uppercase mt-1 truncate">
+              MANAGEMENT SYSTEM ERP
             </div>
           </div>
         </div>
@@ -316,22 +427,88 @@ export default function AdminSidebar({ closeSidebar }) {
         )}
       </div>
 
-      {/* Scrollable Navigation Sections */}
-      <div className="flex-1 overflow-y-auto px-2.5 py-2 space-y-0.5 sidebar-scroll">
-        {NAV_SECTIONS.map((section, idx) => (
-          <div key={section.title} className={idx === 0 ? "pt-1" : "pt-3.5"}>
-            <div
-              className={
-                section.isTitleCase
-                  ? "px-3 pb-1.5 text-[11.5px] font-medium text-slate-400"
-                  : "px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400/90"
-              }
-            >
-              {section.title}
+      {/* Scrollable Navigation Sections + Always-Visible Custom Draggable Scrollbar */}
+      <div className="flex-1 min-h-0 flex relative">
+        <div
+          ref={navScrollRef}
+          onScroll={updateScrollState}
+          className="flex-1 min-h-0 overflow-y-auto px-2.5 py-2 space-y-0.5 sidebar-scroll-hidden"
+        >
+          {NAV_SECTIONS.map((section, idx) => (
+            <div key={section.title} className={idx === 0 ? "pt-1" : "pt-3.5"}>
+              <div
+                className={
+                  section.isTitleCase
+                    ? "px-3 pb-1.5 text-[11.5px] font-medium text-slate-400"
+                    : "px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400/90"
+                }
+              >
+                {section.title}
+              </div>
+              <div className="space-y-0.5">{section.items.map(renderNavItem)}</div>
             </div>
-            <div className="space-y-0.5">{section.items.map(renderNavItem)}</div>
+          ))}
+        </div>
+
+        {scrollState.hasOverflow && (
+          <div className="w-[20px] shrink-0 bg-[#09101f] border-l border-slate-700/80 flex flex-col items-center py-1.5 px-[2px] select-none">
+            <button
+              type="button"
+              aria-label="Scroll menu up"
+              onClick={() => nudgeScroll(-130)}
+              disabled={scrollState.isAtTop}
+              className={`w-4 h-4 rounded flex items-center justify-center transition ${
+                scrollState.isAtTop
+                  ? "text-slate-600 cursor-default"
+                  : "text-sky-300 hover:bg-slate-800 hover:text-white"
+              }`}
+            >
+              <ChevronUp className="w-3.5 h-3.5" />
+            </button>
+
+            <div
+              ref={trackRef}
+              onClick={handleTrackClick}
+              className="flex-1 w-full my-1.5 relative flex justify-center cursor-pointer"
+            >
+              <div className="w-[10px] h-full rounded-full bg-slate-800/90 border border-slate-700/70 pointer-events-none" />
+
+              <div
+                role="scrollbar"
+                aria-label="Sidebar menu scroll handle"
+                onClick={(e) => e.stopPropagation()}
+                onPointerDown={handleThumbPointerDown}
+                style={{
+                  height: `${scrollState.thumbHeightPct}%`,
+                  top: `${scrollState.thumbTopPct}%`,
+                }}
+                className={`absolute left-1/2 -translate-x-1/2 w-[12px] rounded-full border border-sky-200/50 flex flex-col items-center justify-center gap-[2.5px] touch-none transition-colors ${
+                  isDraggingThumb
+                    ? "bg-gradient-to-b from-sky-300 via-blue-400 to-blue-600 cursor-grabbing shadow-[0_0_12px_rgba(56,189,248,0.65)]"
+                    : "bg-gradient-to-b from-sky-400 via-blue-500 to-blue-700 hover:from-sky-300 hover:to-blue-500 cursor-grab shadow-[0_0_8px_rgba(59,130,246,0.45)]"
+                }`}
+              >
+                <span className="w-1.5 h-[1.5px] rounded-full bg-white/85 pointer-events-none" />
+                <span className="w-1.5 h-[1.5px] rounded-full bg-white/85 pointer-events-none" />
+                <span className="w-1.5 h-[1.5px] rounded-full bg-white/85 pointer-events-none" />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Scroll menu down"
+              onClick={() => nudgeScroll(130)}
+              disabled={scrollState.isAtBottom}
+              className={`w-4 h-4 rounded flex items-center justify-center transition ${
+                scrollState.isAtBottom
+                  ? "text-slate-600 cursor-default"
+                  : "text-sky-300 hover:bg-slate-800 hover:text-white"
+              }`}
+            >
+              <ChevronDown className="w-3.5 h-3.5" />
+            </button>
           </div>
-        ))}
+        )}
       </div>
 
       {/* Bottom Different Shade Section: 14. Reports & Analysis, 15. Master Data, 16. User Management */}

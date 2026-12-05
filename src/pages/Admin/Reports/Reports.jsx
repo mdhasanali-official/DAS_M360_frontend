@@ -16,6 +16,7 @@ import {
   Layers,
   ChevronRight,
 } from "lucide-react";
+import StatCard from "../../../components/StatCard";
 
 export default function Reports() {
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -146,84 +147,13 @@ export default function Reports() {
       </div>
 
       {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
-            <FileText className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Total Reports
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">{reportList.length}</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">Standard Templates</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Audit Readiness
-            </p>
-            <h3 className="text-xl font-bold text-emerald-600">100%</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">All Clauses Covered</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
-            <TrendingUp className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Data Freshness
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">Live</h3>
-            <p className="text-[10px] text-indigo-600 font-medium">Synced With ERP</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-purple-50 text-purple-600">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Export Formats
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">PDF / XLS</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Multi-format Export</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Scheduled Jobs
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">4</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Auto-emailed</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              ISO Version
-            </p>
-            <h3 className="text-base font-bold text-emerald-600">9001:2015</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Certified Structure</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+        <StatCard title="Total Reports" value={reportList.length} subtitle="Standard Templates" icon={FileText} tone="blue" />
+        <StatCard title="Audit Readiness" value="100%" subtitle="All Clauses Covered" icon={ShieldCheck} tone="emerald" />
+        <StatCard title="Data Freshness" value="Live" subtitle="Synced With ERP" icon={TrendingUp} tone="indigo" />
+        <StatCard title="Export Formats" value="PDF / XLS" subtitle="Multi-format Export" icon={Layers} tone="purple" />
+        <StatCard title="Scheduled Jobs" value="4" subtitle="Auto-emailed" icon={Clock} tone="amber" />
+        <StatCard title="ISO Version" value="9001:2015" subtitle="Certified Structure" icon={ShieldCheck} tone="teal" />
       </div>
 
       {/* 3. Search and Category Filter Bar */}

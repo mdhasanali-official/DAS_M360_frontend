@@ -1,157 +1,114 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ShieldCheck,
-  TrendingUp,
   Plus,
   Search,
-  Filter,
   Download,
   Eye,
-  Edit,
-  Trash2,
   CheckCircle2,
   Clock,
   Layers,
-  ArrowUpRight,
   Flame,
-  Check,
   X,
   Target,
+  Leaf,
+  HardHat,
+  Utensils,
+  Lock,
+  ListChecks,
+  User,
+  Calendar,
+  ArrowRight,
+  SlidersHorizontal,
+  FileWarning,
 } from "lucide-react";
+import toast from "react-hot-toast";
+import StatCard from "../../../components/StatCard";
+import { ISO_STANDARD_META, INITIAL_MULTI_STANDARD_RISKS } from "./riskStandardsData";
+
+const STANDARD_ICONS = {
+  iso9001: ShieldCheck,
+  iso14001: Leaf,
+  iso45001: HardHat,
+  iso22000: Utensils,
+  iso27001: Lock,
+};
+
+const STANDARD_STYLES = {
+  iso9001: {
+    tabActive: "bg-blue-600 text-white border-blue-600 shadow-sm",
+    badge: "bg-blue-50 text-blue-700 border-blue-200",
+    banner: "from-blue-50 via-sky-50/70 to-white border-blue-200",
+    accentBg: "bg-blue-600",
+    dot: "bg-blue-600",
+  },
+  iso14001: {
+    tabActive: "bg-emerald-600 text-white border-emerald-600 shadow-sm",
+    badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    banner: "from-emerald-50 via-teal-50/70 to-white border-emerald-200",
+    accentBg: "bg-emerald-600",
+    dot: "bg-emerald-600",
+  },
+  iso45001: {
+    tabActive: "bg-orange-600 text-white border-orange-600 shadow-sm",
+    badge: "bg-orange-50 text-orange-700 border-orange-200",
+    banner: "from-orange-50 via-amber-50/70 to-white border-orange-200",
+    accentBg: "bg-orange-600",
+    dot: "bg-orange-600",
+  },
+  iso22000: {
+    tabActive: "bg-amber-600 text-white border-amber-600 shadow-sm",
+    badge: "bg-amber-50 text-amber-800 border-amber-200",
+    banner: "from-amber-50 via-yellow-50/70 to-white border-amber-200",
+    accentBg: "bg-amber-600",
+    dot: "bg-amber-600",
+  },
+  iso27001: {
+    tabActive: "bg-indigo-600 text-white border-indigo-600 shadow-sm",
+    badge: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    banner: "from-indigo-50 via-violet-50/70 to-white border-indigo-200",
+    accentBg: "bg-indigo-600",
+    dot: "bg-indigo-600",
+  },
+};
+
+const LEVEL_BADGE = {
+  Critical: "bg-rose-100 text-rose-700 border border-rose-200",
+  High: "bg-orange-100 text-orange-700 border border-orange-200",
+  Medium: "bg-amber-100 text-amber-800 border border-amber-200",
+  Low: "bg-emerald-100 text-emerald-700 border border-emerald-200",
+};
+
+const EMPTY_FORM = {
+  targetStandard: "iso9001",
+  code: "",
+  category: "",
+  domainFocus: "",
+  title: "",
+  cause: "",
+  consequence: "",
+  whyRisk: "",
+  howToImprove: "",
+  futurePlanText: "",
+  likelihood: 3,
+  impact: 3,
+  mitigation: "",
+  owner: "",
+  dueDate: "",
+};
 
 export default function Risks() {
-  const [activeTab, setActiveTab] = useState("risks");
+  const [activeTab, setActiveTab] = useState("iso9001");
+  const [standardRisks, setStandardRisks] = useState(INITIAL_MULTI_STANDARD_RISKS);
   const [riskTypeFilter, setRiskTypeFilter] = useState("all");
   const [levelFilter, setLevelFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedRisk, setSelectedRisk] = useState(null);
+  const [newRisk, setNewRisk] = useState(EMPTY_FORM);
 
-  // Clause 6.1 Risk Register Data
-  const [riskList, setRiskList] = useState([
-    {
-      id: "RSK-01",
-      code: "RSK-SC-01",
-      type: "Risk",
-      category: "Supply Chain",
-      title: "Single source raw material supplier disruption",
-      cause: "Exclusive vendor dependency for imported alloy steel",
-      consequence: "Production halt for 10-15 business days and shipment delays",
-      likelihood: 4,
-      impact: 4,
-      score: 16,
-      level: "High",
-      mitigation: "Develop secondary supplier in local market & buffer 30-day stock",
-      residualLikelihood: 2,
-      residualImpact: 3,
-      residualScore: 6,
-      owner: "Procurement Lead",
-      dueDate: "2024-12-15",
-      status: "Mitigating",
-    },
-    {
-      id: "RSK-02",
-      code: "RSK-OP-02",
-      title: "CNC spindle bearing wear & unexpected machine failure",
-      cause: "Continuous 3-shift operation without scheduled interval cooling",
-      consequence: "Out-of-tolerance manufactured parts & unplanned downtime",
-      likelihood: 4,
-      impact: 5,
-      score: 20,
-      level: "Critical",
-      mitigation: "Implement weekly predictive vibration analysis & standby motor",
-      residualLikelihood: 1,
-      residualImpact: 3,
-      residualScore: 3,
-      owner: "Maintenance Head",
-      dueDate: "2024-11-30",
-      status: "Mitigating",
-    },
-    {
-      id: "RSK-03",
-      code: "RSK-CMP-03",
-      type: "Risk",
-      category: "Compliance",
-      title: "Regulatory environmental effluent discharge limit updates",
-      cause: "Revised national wastewater treatment parameters",
-      consequence: "Potential statutory penalties & audit non-compliance flag",
-      likelihood: 3,
-      impact: 4,
-      score: 12,
-      level: "Medium",
-      mitigation: "Upgrade ETP bio-reactor membrane filter & bi-monthly third-party testing",
-      residualLikelihood: 1,
-      residualImpact: 2,
-      residualScore: 2,
-      owner: "HSE Officer",
-      dueDate: "2025-01-20",
-      status: "Controlled",
-    },
-    {
-      id: "RSK-04",
-      code: "RSK-HR-04",
-      type: "Risk",
-      category: "Human Resource",
-      title: "High turnover of certified CNC programmers & QA inspectors",
-      cause: "Competitive local job market offerings in export processing zone",
-      consequence: "Loss of institutional quality know-how & onboarding lag",
-      likelihood: 3,
-      impact: 3,
-      score: 9,
-      level: "Medium",
-      mitigation: "Implement quarterly skill retention allowance & junior cross-training",
-      residualLikelihood: 2,
-      residualImpact: 2,
-      residualScore: 4,
-      owner: "HR Manager",
-      dueDate: "2024-12-30",
-      status: "Mitigating",
-    },
-    {
-      id: "RSK-05",
-      code: "RSK-CYB-05",
-      type: "Risk",
-      category: "Cybersecurity & IT",
-      title: "ERP Database corruption or server ransomware threat",
-      cause: "Unpatched on-premise secondary staging server exposed to internet",
-      consequence: "Loss of traceability records for ISO audit and client orders",
-      likelihood: 2,
-      impact: 5,
-      score: 10,
-      level: "Medium",
-      mitigation: "Enforce automated encrypted cloud backups every 6h & firewall isolation",
-      residualLikelihood: 1,
-      residualImpact: 2,
-      residualScore: 2,
-      owner: "IT Systems Lead",
-      dueDate: "2024-11-10",
-      status: "Controlled",
-    },
-    {
-      id: "RSK-06",
-      code: "RSK-FIN-06",
-      type: "Risk",
-      category: "Financial",
-      title: "Foreign exchange currency depreciation on raw imports",
-      cause: "High volatility in USD to BDT foreign exchange rate",
-      consequence: "Margin erosion on fixed-price long-term export contracts",
-      likelihood: 4,
-      impact: 3,
-      score: 12,
-      level: "Medium",
-      mitigation: "Include currency escalation clauses in new RFQs & forward hedging",
-      residualLikelihood: 2,
-      residualImpact: 2,
-      residualScore: 4,
-      owner: "Finance Director",
-      dueDate: "2025-02-28",
-      status: "Controlled",
-    },
-  ]);
-
-  // Opportunities Data (Clause 6.1.2)
-  const [opportunityList, setOpportunityList] = useState([
+  const [opportunityList] = useState([
     {
       id: "OPP-01",
       code: "OPP-MKT-01",
@@ -190,325 +147,525 @@ export default function Risks() {
     },
   ]);
 
-  // New Risk Form State
-  const [newRisk, setNewRisk] = useState({
-    code: "",
-    category: "Operational",
-    title: "",
-    cause: "",
-    consequence: "",
-    likelihood: 3,
-    impact: 3,
-    mitigation: "",
-    owner: "",
-    dueDate: "",
-  });
+  const isIsoTab = activeTab !== "opportunities";
+  const currentStandardId = isIsoTab ? activeTab : "iso9001";
+  const currentMeta =
+    ISO_STANDARD_META.find((s) => s.id === currentStandardId) || ISO_STANDARD_META[0];
+  const currentStyle = STANDARD_STYLES[currentStandardId] || STANDARD_STYLES.iso9001;
+  const CurrentStandardIcon = STANDARD_ICONS[currentStandardId] || ShieldCheck;
+
+  const activeRisks = standardRisks[currentStandardId] || [];
+
+  const totalAllStandardRisks = useMemo(
+    () =>
+      ISO_STANDARD_META.reduce(
+        (sum, s) => sum + (standardRisks[s.id]?.length || 0),
+        0
+      ),
+    [standardRisks]
+  );
+
+  const criticalHighCount = useMemo(
+    () => activeRisks.filter((r) => r.level === "Critical" || r.level === "High").length,
+    [activeRisks]
+  );
+  const mediumCount = useMemo(
+    () => activeRisks.filter((r) => r.level === "Medium").length,
+    [activeRisks]
+  );
+  const controlledCount = useMemo(
+    () => activeRisks.filter((r) => r.status === "Controlled").length,
+    [activeRisks]
+  );
+
+  const availableCategories = useMemo(
+    () => Array.from(new Set(activeRisks.map((r) => r.category).filter(Boolean))),
+    [activeRisks]
+  );
+
+  const filteredRisks = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return activeRisks.filter((r) => {
+      const matchesSearch =
+        !q ||
+        r.title.toLowerCase().includes(q) ||
+        r.code.toLowerCase().includes(q) ||
+        r.owner.toLowerCase().includes(q) ||
+        r.category.toLowerCase().includes(q) ||
+        (r.domainFocus || "").toLowerCase().includes(q) ||
+        (r.cause || "").toLowerCase().includes(q);
+      const matchesCategory =
+        riskTypeFilter === "all" ||
+        r.category.toLowerCase() === riskTypeFilter.toLowerCase();
+      const matchesLevel =
+        levelFilter === "all" || r.level.toLowerCase() === levelFilter.toLowerCase();
+      return matchesSearch && matchesCategory && matchesLevel;
+    });
+  }, [activeRisks, searchTerm, riskTypeFilter, levelFilter]);
+
+  const handleSelectTab = (tabId) => {
+    setActiveTab(tabId);
+    setRiskTypeFilter("all");
+    setLevelFilter("all");
+    setSearchTerm("");
+  };
+
+  const openAddModal = () => {
+    setNewRisk({
+      ...EMPTY_FORM,
+      targetStandard: currentStandardId,
+    });
+    setIsModalOpen(true);
+  };
 
   const handleAddRisk = (e) => {
     e.preventDefault();
-    if (!newRisk.title || !newRisk.code) return;
-    const score = Number(newRisk.likelihood) * Number(newRisk.impact);
+    if (!newRisk.title.trim() || !newRisk.code.trim()) return;
+
+    const targetStd = newRisk.targetStandard || "iso9001";
+    const likelihood = Number(newRisk.likelihood) || 3;
+    const impact = Number(newRisk.impact) || 3;
+    const score = likelihood * impact;
     let level = "Low";
     if (score >= 15) level = "Critical";
     else if (score >= 10) level = "High";
     else if (score >= 5) level = "Medium";
 
+    const residualLikelihood = Math.max(1, likelihood - 2);
+    const residualImpact = Math.max(1, impact - 1);
+    const residualScore = residualLikelihood * residualImpact;
+
+    const parsedPlan = newRisk.futurePlanText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+
     const item = {
-      id: `RSK-0${riskList.length + 1}`,
-      type: "Risk",
-      ...newRisk,
+      id: `${targetStd.toUpperCase()}-${Date.now()}`,
+      code: newRisk.code.trim(),
+      category: newRisk.category.trim() || "Operational",
+      domainFocus: newRisk.domainFocus.trim() || "Standard Compliance Control",
+      title: newRisk.title.trim(),
+      cause: newRisk.cause.trim() || "Operational control variance",
+      consequence: newRisk.consequence.trim() || "Process or compliance deviation",
+      whyRisk:
+        newRisk.whyRisk.trim() ||
+        newRisk.cause.trim() ||
+        "Control vulnerability identified during risk review.",
+      howToImprove:
+        newRisk.howToImprove.trim() ||
+        newRisk.mitigation.trim() ||
+        "Implement preventive controls and periodic verification.",
+      futurePlan:
+        parsedPlan.length > 0
+          ? parsedPlan
+          : [
+              newRisk.mitigation.trim() || "Execute corrective control action plan",
+              "Verify control effectiveness in next internal audit",
+            ],
+      likelihood,
+      impact,
       score,
       level,
-      residualLikelihood: Math.max(1, newRisk.likelihood - 2),
-      residualImpact: Math.max(1, newRisk.impact - 1),
-      residualScore: Math.max(1, (newRisk.likelihood - 2) * (newRisk.impact - 1)),
+      mitigation:
+        newRisk.mitigation.trim() ||
+        newRisk.howToImprove.trim() ||
+        "Preventive mitigation control",
+      residualLikelihood,
+      residualImpact,
+      residualScore,
+      owner: newRisk.owner.trim() || "Process Owner",
+      dueDate: newRisk.dueDate || "2025-06-30",
       status: "Mitigating",
     };
 
-    setRiskList([item, ...riskList]);
+    setStandardRisks((prev) => ({
+      ...prev,
+      [targetStd]: [item, ...(prev[targetStd] || [])],
+    }));
+
+    setActiveTab(targetStd);
+    setRiskTypeFilter("all");
+    setLevelFilter("all");
     setIsModalOpen(false);
-    setNewRisk({
-      code: "",
-      category: "Operational",
-      title: "",
-      cause: "",
-      consequence: "",
-      likelihood: 3,
-      impact: 3,
-      mitigation: "",
-      owner: "",
-      dueDate: "",
-    });
+    setNewRisk(EMPTY_FORM);
+    toast.success(`${item.code} added to ${targetStd.toUpperCase()} register`);
   };
 
-  const filteredRisks = riskList.filter((r) => {
-    const matchesSearch =
-      r.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.owner.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.category.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory =
-      riskTypeFilter === "all" || r.category.toLowerCase() === riskTypeFilter.toLowerCase();
-    const matchesLevel = levelFilter === "all" || r.level.toLowerCase() === levelFilter.toLowerCase();
-    return matchesSearch && matchesCategory && matchesLevel;
-  });
+  const handleToggleStatus = (riskItem) => {
+    const nextStatus = riskItem.status === "Controlled" ? "Mitigating" : "Controlled";
+    setStandardRisks((prev) => ({
+      ...prev,
+      [currentStandardId]: (prev[currentStandardId] || []).map((item) =>
+        item.id === riskItem.id ? { ...item, status: nextStatus } : item
+      ),
+    }));
+    setSelectedRisk((prev) =>
+      prev && prev.id === riskItem.id ? { ...prev, status: nextStatus } : prev
+    );
+    toast.success(`${riskItem.code} marked as ${nextStatus}`);
+  };
+
+  const handleExportMatrix = () => {
+    const rows = [
+      [
+        "Standard",
+        "Code",
+        "Category",
+        "Focus",
+        "Title",
+        "Inherent Score",
+        "Level",
+        "Residual Score",
+        "Owner",
+        "Due Date",
+        "Status",
+      ],
+      ...activeRisks.map((r) => [
+        currentMeta.code,
+        r.code,
+        r.category,
+        r.domainFocus || "",
+        r.title,
+        String(r.score),
+        r.level,
+        String(r.residualScore),
+        r.owner,
+        r.dueDate,
+        r.status,
+      ]),
+    ];
+
+    const csv = rows
+      .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${currentStandardId}-risk-register.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${currentMeta.shortTitle} register`);
+  };
 
   return (
     <div className="w-full space-y-5 pb-8 font-sans text-slate-800">
       {/* 1. Header Banner */}
-      <div className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <span className="p-2 bg-white/20 backdrop-blur-md rounded-xl inline-flex text-white">
-                <AlertTriangle className="w-6 h-6" />
+      <div className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 rounded-2xl p-4 sm:p-6 text-white shadow-lg relative overflow-hidden">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <span className="p-2 bg-white/20 backdrop-blur-md rounded-xl inline-flex text-white shrink-0">
+                <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6" />
               </span>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
-                Risk Management & Opportunity Register
+              <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-white">
+                Multi-Standard Risk &amp; Opportunity Register
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur-md border border-white/30 uppercase tracking-wider">
-                Clause 6.1
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 text-white backdrop-blur-md border border-white/30 uppercase tracking-wider">
+                IMS • 5 Standards
               </span>
             </div>
-            <p className="text-blue-100 text-sm max-w-2xl leading-relaxed">
-              Identify risks and opportunities that need to be addressed to assure the QMS can achieve its intended results, enhance desirable effects, prevent or reduce undesired effects, and achieve continual improvement.
+            <p className="text-blue-100 text-xs sm:text-sm max-w-3xl leading-relaxed">
+              Integrated risk intelligence across ISO 9001 (Quality), ISO 14001 (Aspect &amp; Impact), ISO 45001 (HIRA), ISO 22000 (HACCP Study), and ISO 27001 (SoA). Select any standard below and click any risk to inspect root causes, controls, and forward action plans.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
             <button
-              onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition shadow-sm active:scale-95"
+              onClick={openAddModal}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition shadow-sm active:scale-95"
             >
               <Plus className="w-4 h-4" />
-              Add Risk / Opportunity
+              Add Risk Assessment
             </button>
-            <button className="flex items-center gap-2 px-4 py-2.5 bg-blue-800/60 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold backdrop-blur-md border border-white/20 transition active:scale-95">
+            <button
+              onClick={handleExportMatrix}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-800/60 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold backdrop-blur-md border border-white/20 transition active:scale-95"
+            >
               <Download className="w-4 h-4" />
-              Export Risk Matrix
+              Export {currentMeta.shortTitle} CSV
             </button>
           </div>
         </div>
       </div>
 
-      {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Total Risks
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">{riskList.length}</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Documented</p>
-          </div>
-        </div>
+      {/* 2. Dynamic Stat Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+        <StatCard
+          title={`${currentMeta.shortTitle} Risks`}
+          value={activeRisks.length}
+          subtitle={`${totalAllStandardRisks} Total Across 5 ISOs`}
+          icon={Layers}
+          tone="blue"
+        />
+        <StatCard
+          title="Critical / High"
+          value={criticalHighCount}
+          subtitle="Priority Treatment"
+          icon={Flame}
+          tone="rose"
+        />
+        <StatCard
+          title="Medium Risks"
+          value={mediumCount}
+          subtitle="Routine Monitoring"
+          icon={AlertTriangle}
+          tone="amber"
+        />
+        <StatCard
+          title="Controlled"
+          value={controlledCount}
+          subtitle="Residual Verified"
+          icon={ShieldCheck}
+          tone="emerald"
+        />
+        <StatCard
+          title="Opportunities"
+          value={opportunityList.length}
+          subtitle="Clause 6.1.2 Drivers"
+          icon={Target}
+          tone="indigo"
+        />
+        <StatCard
+          title={currentMeta.shortTitle}
+          value={currentMeta.clause.replace("Clause ", "Cl. ")}
+          subtitle={currentMeta.subtitle}
+          icon={CurrentStandardIcon}
+          tone="teal"
+        />
+      </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-rose-50 text-rose-600">
-            <Flame className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Critical / High
-            </p>
-            <h3 className="text-xl font-bold text-rose-600">2</h3>
-            <p className="text-[10px] text-rose-500 font-medium">Active Treatment</p>
-          </div>
-        </div>
+      {/* 3. Multi-Standard Tab Navigation (2-Row Responsive Grid, Zero Horizontal Scroll) */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-xs">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
+          {ISO_STANDARD_META.map((std) => {
+            const Icon = STANDARD_ICONS[std.id] || ShieldCheck;
+            const style = STANDARD_STYLES[std.id] || STANDARD_STYLES.iso9001;
+            const count = (standardRisks[std.id] || []).length;
+            const active = activeTab === std.id;
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Medium Risks
-            </p>
-            <h3 className="text-xl font-bold text-amber-600">4</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Routine Monitoring</p>
-          </div>
-        </div>
+            return (
+              <button
+                key={std.id}
+                onClick={() => handleSelectTab(std.id)}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold border transition text-left min-w-0 ${
+                  active
+                    ? style.tabActive
+                    : "bg-slate-50/70 text-slate-700 border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <div className="min-w-0 leading-tight">
+                    <span className="block truncate">{std.shortTitle}</span>
+                    <span
+                      className={`block text-[10px] font-medium truncate ${
+                        active ? "text-white/85" : "text-slate-500"
+                      }`}
+                    >
+                      {std.subtitle}
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                    active
+                      ? "bg-white/25 text-white"
+                      : "bg-white text-slate-700 border border-slate-200"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Controlled
-            </p>
-            <h3 className="text-xl font-bold text-emerald-600">3</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">Residual Score &lt; 5</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
-            <Target className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Opportunities
-            </p>
-            <h3 className="text-xl font-bold text-indigo-600">{opportunityList.length}</h3>
-            <p className="text-[10px] text-indigo-600 font-medium">Positive Drivers</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              ISO Clause 6.1
-            </p>
-            <h3 className="text-base font-bold text-emerald-600">Audited</h3>
-            <p className="text-[10px] text-slate-500 font-medium">Fully Compliant</p>
-          </div>
+          <button
+            onClick={() => handleSelectTab("opportunities")}
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold border transition text-left min-w-0 ${
+              activeTab === "opportunities"
+                ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                : "bg-slate-50/70 text-slate-700 border-slate-200 hover:bg-slate-100"
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Target className="w-4 h-4 shrink-0" />
+              <div className="min-w-0 leading-tight">
+                <span className="block truncate">Opportunities</span>
+                <span
+                  className={`block text-[10px] font-medium truncate ${
+                    activeTab === "opportunities" ? "text-white/85" : "text-slate-500"
+                  }`}
+                >
+                  Clause 6.1.2 Register
+                </span>
+              </div>
+            </div>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                activeTab === "opportunities"
+                  ? "bg-white/20 text-white"
+                  : "bg-white text-slate-700 border border-slate-200"
+              }`}
+            >
+              {opportunityList.length}
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* 3. 5x5 Risk Heatmap & Assessment Matrix */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between pb-3 mb-4 border-b border-slate-100 gap-2">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-              ISO 9001:2015 5x5 Risk Assessment Heatmap (Likelihood vs Consequence)
-            </h3>
-            <p className="text-xs text-slate-500">
-              Risk Score = Likelihood (1 to 5) × Consequence (1 to 5). Score: 1-4 Low (Green), 5-9 Medium (Yellow), 10-14 High (Orange), 15-25 Critical (Red).
-            </p>
+      {/* 4. ISO Standard Context + Heatmap + Register */}
+      {isIsoTab && (
+        <div className="space-y-5">
+          {/* Active ISO Context Header */}
+          <div
+            className={`rounded-2xl border bg-gradient-to-br p-4 sm:p-5 shadow-xs ${currentStyle.banner}`}
+          >
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`w-7 h-7 rounded-lg ${currentStyle.accentBg} text-white flex items-center justify-center shrink-0`}
+                  >
+                    <CurrentStandardIcon className="w-4 h-4" />
+                  </span>
+                  <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                    {currentMeta.code} — {currentMeta.subtitle}
+                  </h2>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${currentStyle.badge}`}
+                  >
+                    {currentMeta.clause}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed max-w-3xl">
+                  {currentMeta.description}
+                </p>
+              </div>
+              <div className="shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/80 border border-slate-200 text-[11px] font-semibold text-slate-700">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
+                  Focus: {currentMeta.focusFieldLabel}
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Low (1-4)
-            </span>
-            <span className="flex items-center gap-1 font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-              <span className="w-2 h-2 rounded-full bg-amber-500"></span> Medium (5-9)
-            </span>
-            <span className="flex items-center gap-1 font-semibold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
-              <span className="w-2 h-2 rounded-full bg-orange-500"></span> High (10-14)
-            </span>
-            <span className="flex items-center gap-1 font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-              <span className="w-2 h-2 rounded-full bg-rose-500"></span> Critical (15-25)
-            </span>
-          </div>
-        </div>
 
-        {/* 5x5 Matrix Display */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-center text-xs border border-slate-200">
-            <thead>
-              <tr className="bg-slate-50 text-slate-700 font-bold">
-                <th className="p-2 border border-slate-200 text-left w-36">
-                  Likelihood \ Impact
-                </th>
-                <th className="p-2 border border-slate-200">1 - Negligible</th>
-                <th className="p-2 border border-slate-200">2 - Minor</th>
-                <th className="p-2 border border-slate-200">3 - Moderate</th>
-                <th className="p-2 border border-slate-200">4 - Major</th>
-                <th className="p-2 border border-slate-200">5 - Catastrophic</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                { label: "5 - Almost Certain", l: 5 },
-                { label: "4 - Likely", l: 4 },
-                { label: "3 - Possible", l: 3 },
-                { label: "2 - Unlikely", l: 2 },
-                { label: "1 - Rare", l: 1 },
-              ].map((row) => (
-                <tr key={row.l}>
-                  <td className="p-2 font-bold text-left bg-slate-50 border border-slate-200 text-slate-800">
-                    {row.label}
-                  </td>
-                  {[1, 2, 3, 4, 5].map((imp) => {
-                    const cellScore = row.l * imp;
-                    let bg = "bg-emerald-100/70 text-emerald-900 border-emerald-200";
-                    if (cellScore >= 15) bg = "bg-rose-500 text-white border-rose-600 font-bold";
-                    else if (cellScore >= 10) bg = "bg-orange-400 text-white border-orange-500 font-bold";
-                    else if (cellScore >= 5) bg = "bg-amber-200 text-amber-900 border-amber-300 font-medium";
+          {/* 5x5 Risk Heatmap */}
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-3 mb-4 border-b border-slate-100 gap-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <span className={`w-2.5 h-2.5 rounded-full ${currentStyle.dot}`}></span>
+                  {currentMeta.code} 5×5 Risk Assessment Heatmap
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Click any code badge inside the matrix to inspect why the risk exists, improvements, and future action plan.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px]">
+                <span className="flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Low (1-4)
+                </span>
+                <span className="flex items-center gap-1 font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  <span className="w-2 h-2 rounded-full bg-amber-500"></span> Medium (5-9)
+                </span>
+                <span className="flex items-center gap-1 font-semibold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
+                  <span className="w-2 h-2 rounded-full bg-orange-500"></span> High (10-14)
+                </span>
+                <span className="flex items-center gap-1 font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                  <span className="w-2 h-2 rounded-full bg-rose-500"></span> Critical (15-25)
+                </span>
+              </div>
+            </div>
 
-                    // Check which risks fall into this cell
-                    const matchingRisks = riskList.filter(
-                      (r) => r.likelihood === row.l && r.impact === imp
-                    );
-
-                    return (
-                      <td key={imp} className={`p-2 border border-slate-200 ${bg} transition`}>
-                        <div className="font-mono text-xs">{cellScore}</div>
-                        {matchingRisks.length > 0 && (
-                          <div className="mt-1 flex flex-wrap gap-1 justify-center">
-                            {matchingRisks.map((m) => (
-                              <span
-                                key={m.id}
-                                className="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-bold text-white tracking-wider cursor-pointer shadow-sm hover:scale-105 transition"
-                                title={m.title}
-                              >
-                                {m.code}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] text-center text-xs border border-slate-200">
+                <thead>
+                  <tr className="bg-slate-50 text-slate-700 font-bold">
+                    <th className="p-2 border border-slate-200 text-left w-36">
+                      Likelihood \ Impact
+                    </th>
+                    <th className="p-2 border border-slate-200">1 - Negligible</th>
+                    <th className="p-2 border border-slate-200">2 - Minor</th>
+                    <th className="p-2 border border-slate-200">3 - Moderate</th>
+                    <th className="p-2 border border-slate-200">4 - Major</th>
+                    <th className="p-2 border border-slate-200">5 - Catastrophic</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { label: "5 - Almost Certain", l: 5 },
+                    { label: "4 - Likely", l: 4 },
+                    { label: "3 - Possible", l: 3 },
+                    { label: "2 - Unlikely", l: 2 },
+                    { label: "1 - Rare", l: 1 },
+                  ].map((row) => (
+                    <tr key={row.l}>
+                      <td className="p-2 font-bold text-left bg-slate-50 border border-slate-200 text-slate-800 whitespace-nowrap">
+                        {row.label}
                       </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                      {[1, 2, 3, 4, 5].map((imp) => {
+                        const cellScore = row.l * imp;
+                        let bg = "bg-emerald-100/70 text-emerald-900 border-emerald-200";
+                        if (cellScore >= 15)
+                          bg = "bg-rose-500 text-white border-rose-600 font-bold";
+                        else if (cellScore >= 10)
+                          bg = "bg-orange-400 text-white border-orange-500 font-bold";
+                        else if (cellScore >= 5)
+                          bg = "bg-amber-200 text-amber-900 border-amber-300 font-medium";
 
-      {/* 4. Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-        <button
-          onClick={() => setActiveTab("risks")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === "risks"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <AlertTriangle className="w-4 h-4" />
-          Risk Register (Clause 6.1.1) — {riskList.length}
-        </button>
-        <button
-          onClick={() => setActiveTab("opportunities")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === "opportunities"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <Target className="w-4 h-4" />
-          Opportunities Register (Clause 6.1.2) — {opportunityList.length}
-        </button>
-      </div>
+                        const matchingRisks = activeRisks.filter(
+                          (r) => r.likelihood === row.l && r.impact === imp
+                        );
 
-      {/* 5. TAB 1: Risk Register Table */}
-      {activeTab === "risks" && (
-        <div className="space-y-4">
-          {/* Search & Filter Bar */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
+                        return (
+                          <td
+                            key={imp}
+                            className={`p-2 border border-slate-200 ${bg} transition align-middle`}
+                          >
+                            <div className="font-mono text-xs">{cellScore}</div>
+                            {matchingRisks.length > 0 && (
+                              <div className="mt-1 flex flex-wrap gap-1 justify-center">
+                                {matchingRisks.map((m) => (
+                                  <button
+                                    type="button"
+                                    key={m.id}
+                                    onClick={() => setSelectedRisk(m)}
+                                    className="px-1.5 py-0.5 rounded bg-slate-900/75 hover:bg-slate-950 text-[10px] font-bold text-white tracking-wider shadow-sm hover:scale-105 transition"
+                                    title={`Inspect ${m.code}: ${m.title}`}
+                                  >
+                                    {m.code}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Search & Dynamic Filter Bar */}
+          <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="relative flex-1 lg:max-w-md">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search risk by code, title, owner, category..."
+                placeholder={`Search ${currentMeta.shortTitle} by code, title, focus, or owner...`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5">
                 <span className="text-[11px] font-semibold text-slate-500">Category:</span>
                 <select
                   value={riskTypeFilter}
@@ -516,16 +673,15 @@ export default function Risks() {
                   className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="all">All Categories</option>
-                  <option value="Supply Chain">Supply Chain</option>
-                  <option value="Operational">Operational</option>
-                  <option value="Compliance">Compliance</option>
-                  <option value="Human Resource">Human Resource</option>
-                  <option value="Financial">Financial</option>
-                  <option value="Cybersecurity & IT">Cybersecurity & IT</option>
+                  {availableCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
                 </select>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5">
                 <span className="text-[11px] font-semibold text-slate-500">Level:</span>
                 <select
                   value={levelFilter}
@@ -542,90 +698,214 @@ export default function Risks() {
             </div>
           </div>
 
-          {/* Table */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
-                  <tr>
-                    <th className="px-4 py-3">Code / Category</th>
-                    <th className="px-4 py-3">Risk Event & Cause</th>
-                    <th className="px-4 py-3 text-center">Inherent Score</th>
-                    <th className="px-4 py-3">Mitigation Action Plan</th>
-                    <th className="px-4 py-3 text-center">Residual Score</th>
-                    <th className="px-4 py-3">Owner / Target</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredRisks.map((r) => (
-                    <tr key={r.id} className="hover:bg-slate-50/70 transition">
-                      <td className="px-4 py-3.5">
-                        <span className="font-bold text-blue-600 block">{r.code}</span>
-                        <span className="text-[10px] text-slate-400 font-medium">{r.category}</span>
-                      </td>
-                      <td className="px-4 py-3.5 max-w-xs">
-                        <div className="font-semibold text-slate-900 leading-snug">{r.title}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 truncate">
-                          Cause: {r.cause}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 text-center">
+          {/* Mobile & Tablet Cards (< lg) */}
+          <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {filteredRisks.length === 0 ? (
+              <div className="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+                No risk records matched your current filters for {currentMeta.shortTitle}.
+              </div>
+            ) : (
+              filteredRisks.map((r) => (
+                <div
+                  key={r.id}
+                  onClick={() => setSelectedRisk(r)}
+                  className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
-                            r.level === "Critical"
-                              ? "bg-rose-100 text-rose-700 border border-rose-200"
-                              : r.level === "High"
-                              ? "bg-orange-100 text-orange-700 border border-orange-200"
-                              : "bg-amber-100 text-amber-700 border border-amber-200"
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-bold border ${currentStyle.badge}`}
+                        >
+                          {r.code}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            LEVEL_BADGE[r.level] || LEVEL_BADGE.Medium
                           }`}
                         >
                           {r.score} ({r.level})
                         </span>
-                        <div className="text-[10px] text-slate-400 mt-0.5">
-                          L:{r.likelihood} × I:{r.impact}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 max-w-xs">
-                        <p className="text-slate-700 text-xs leading-relaxed">{r.mitigation}</p>
-                      </td>
-                      <td className="px-4 py-3.5 text-center">
-                        <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                          {r.residualScore} (Low)
+                      </div>
+                      {r.status === "Controlled" ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Controlled
                         </span>
-                        <div className="text-[10px] text-slate-400 mt-0.5">
-                          L:{r.residualLikelihood} × I:{r.residualImpact}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="font-medium text-slate-800">{r.owner}</div>
-                        <div className="text-[10px] text-slate-400">{r.dueDate}</div>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        {r.status === "Controlled" ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <CheckCircle2 className="w-3 h-3" />
-                            Controlled
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                            <Clock className="w-3 h-3" />
-                            Mitigating
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 text-right">
-                        <button
-                          onClick={() => setSelectedRisk(r)}
-                          className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                          title="View Details"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                          <Clock className="w-3 h-3" />
+                          Mitigating
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        {r.category}
+                      </span>
+                      <h4 className="font-bold text-slate-900 text-sm leading-snug mt-0.5">
+                        {r.title}
+                      </h4>
+                    </div>
+
+                    {r.domainFocus && (
+                      <div className="text-[11px] font-medium text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+                        {r.domainFocus}
+                      </div>
+                    )}
+
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {r.mitigation}
+                    </p>
+                  </div>
+
+                  <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <span className="inline-flex items-center gap-1 font-medium text-slate-700">
+                        <User className="w-3 h-3 text-slate-400" />
+                        {r.owner}
+                      </span>
+                      <span>
+                        Residual:{" "}
+                        <strong className="text-emerald-700">{r.residualScore}</strong> ·{" "}
+                        {r.dueDate}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedRisk(r);
+                      }}
+                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold transition"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      View Full Details &amp; Action Plan
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table (>= lg) */}
+          <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50/90 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th className="px-4 py-3">Code / Category</th>
+                    <th className="px-4 py-3">
+                      Risk Event &amp; {currentMeta.shortTitle} Focus
+                    </th>
+                    <th className="px-4 py-3 text-center">Inherent</th>
+                    <th className="px-4 py-3">Controls &amp; Mitigation</th>
+                    <th className="px-4 py-3 text-center">Residual</th>
+                    <th className="px-4 py-3">Owner / Target</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredRisks.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={8}
+                        className="px-4 py-10 text-center text-xs text-slate-500"
+                      >
+                        No records found matching your filter criteria in {currentMeta.code}.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredRisks.map((r) => (
+                      <tr
+                        key={r.id}
+                        onClick={() => setSelectedRisk(r)}
+                        className="hover:bg-blue-50/40 transition cursor-pointer"
+                      >
+                        <td className="px-4 py-3.5 align-top">
+                          <span className="font-bold text-blue-700 block whitespace-nowrap">
+                            {r.code}
+                          </span>
+                          <span className="text-[10px] text-slate-500 font-medium block mt-0.5">
+                            {r.category}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 max-w-sm align-top">
+                          <div className="font-semibold text-slate-900 leading-snug">
+                            {r.title}
+                          </div>
+                          {r.domainFocus && (
+                            <div className="text-[10px] font-semibold text-slate-600 bg-slate-100 inline-block px-2 py-0.5 rounded mt-1">
+                              {r.domainFocus}
+                            </div>
+                          )}
+                          <div className="text-[11px] text-slate-500 mt-1 line-clamp-1">
+                            Cause: {r.cause}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 text-center align-top whitespace-nowrap">
+                          <span
+                            className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                              LEVEL_BADGE[r.level] || LEVEL_BADGE.Medium
+                            }`}
+                          >
+                            {r.score} ({r.level})
+                          </span>
+                          <div className="text-[10px] text-slate-400 mt-0.5">
+                            L:{r.likelihood} × I:{r.impact}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 max-w-xs align-top">
+                          <p className="text-slate-700 text-xs leading-relaxed line-clamp-2">
+                            {r.mitigation}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3.5 text-center align-top whitespace-nowrap">
+                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            {r.residualScore} (Low)
+                          </span>
+                          <div className="text-[10px] text-slate-400 mt-0.5">
+                            L:{r.residualLikelihood} × I:{r.residualImpact}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                          <div className="font-medium text-slate-800">{r.owner}</div>
+                          <div className="text-[10px] text-slate-400 mt-0.5">
+                            {r.dueDate}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                          {r.status === "Controlled" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <CheckCircle2 className="w-3 h-3" />
+                              Controlled
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                              <Clock className="w-3 h-3" />
+                              Mitigating
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 text-right align-top whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedRisk(r);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-blue-700 bg-blue-50 hover:bg-blue-600 hover:text-white rounded-lg text-[11px] font-bold transition"
+                            title="Inspect Full Details & Future Plan"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            Inspect
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -633,13 +913,13 @@ export default function Risks() {
         </div>
       )}
 
-      {/* 6. TAB 2: Opportunities Register */}
+      {/* 5. Opportunities Register Tab */}
       {activeTab === "opportunities" && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {opportunityList.map((opp) => (
             <div
               key={opp.id}
-              className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between"
+              className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -650,20 +930,27 @@ export default function Risks() {
                     {opp.status}
                   </span>
                 </div>
-                <h4 className="font-bold text-slate-900 text-sm mb-1">{opp.title}</h4>
-                <p className="text-xs text-slate-600 mb-3">{opp.potential}</p>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  {opp.category}
+                </span>
+                <h4 className="font-bold text-slate-900 text-sm mb-1 mt-0.5">
+                  {opp.title}
+                </h4>
+                <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+                  {opp.potential}
+                </p>
 
-                <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-xs space-y-1">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                     Strategic Action Plan:
                   </span>
-                  <p className="text-slate-700">{opp.actionPlan}</p>
+                  <p className="text-slate-700 leading-relaxed">{opp.actionPlan}</p>
                 </div>
               </div>
 
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Target & Owner:</span>
+                  <span className="text-[10px] text-slate-400 block">Target &amp; Owner:</span>
                   <span className="font-bold text-slate-800">
                     {opp.timeframe} ({opp.owner})
                   </span>
@@ -678,20 +965,241 @@ export default function Risks() {
         </div>
       )}
 
-      {/* Add Risk Modal */}
+      {/* 6. Full Risk Inspection Detail Modal */}
+      {selectedRisk && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4"
+          onClick={() => setSelectedRisk(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${currentStyle.badge}`}
+                  >
+                    {currentMeta.code} • {currentMeta.subtitle}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold">
+                    {selectedRisk.code}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      LEVEL_BADGE[selectedRisk.level] || LEVEL_BADGE.Medium
+                    }`}
+                  >
+                    {selectedRisk.level} ({selectedRisk.score})
+                  </span>
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                  {selectedRisk.title}
+                </h3>
+                {selectedRisk.domainFocus && (
+                  <p className="text-xs font-medium text-slate-600">
+                    {selectedRisk.domainFocus}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedRisk(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-5 space-y-4 text-xs">
+              {/* Score & Ownership Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 block">
+                    Inherent Risk Score
+                  </span>
+                  <div className="flex items-baseline gap-2 mt-1">
+                    <span className="text-xl font-bold text-rose-700">
+                      {selectedRisk.score}
+                    </span>
+                    <span className="text-[11px] font-semibold text-rose-600">
+                      (L:{selectedRisk.likelihood} × I:{selectedRisk.impact} ·{" "}
+                      {selectedRisk.level})
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+                    Target Residual Score
+                  </span>
+                  <div className="flex items-baseline gap-2 mt-1">
+                    <span className="text-xl font-bold text-emerald-700">
+                      {selectedRisk.residualScore}
+                    </span>
+                    <span className="text-[11px] font-semibold text-emerald-600">
+                      (L:{selectedRisk.residualLikelihood} × I:
+                      {selectedRisk.residualImpact} · Low)
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                    Ownership &amp; Target
+                  </span>
+                  <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-slate-500" />
+                    {selectedRisk.owner}
+                  </div>
+                  <div className="text-[11px] text-slate-600 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    Due: {selectedRisk.dueDate}
+                  </div>
+                </div>
+              </div>
+
+              {/* 1. Why This Risk Exists */}
+              <div className="p-4 rounded-xl bg-rose-50/60 border border-rose-200 space-y-2">
+                <div className="flex items-center gap-2 font-bold text-rose-900 text-sm">
+                  <FileWarning className="w-4 h-4 text-rose-600 shrink-0" />
+                  Why This Risk Exists (Root Cause &amp; Exposure)
+                </div>
+                <p className="text-slate-700 leading-relaxed">
+                  {selectedRisk.whyRisk || selectedRisk.cause}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <div className="bg-white/90 rounded-lg p-2.5 border border-rose-100">
+                    <span className="text-[10px] font-bold uppercase text-rose-700 block">
+                      Primary Cause
+                    </span>
+                    <span className="text-slate-800 font-medium">{selectedRisk.cause}</span>
+                  </div>
+                  <div className="bg-white/90 rounded-lg p-2.5 border border-rose-100">
+                    <span className="text-[10px] font-bold uppercase text-rose-700 block">
+                      Potential Consequence
+                    </span>
+                    <span className="text-slate-800 font-medium">
+                      {selectedRisk.consequence}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. How To Improve */}
+              <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+                <div className="flex items-center gap-2 font-bold text-emerald-900 text-sm">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  How to Improve &amp; Recommended Controls
+                </div>
+                <p className="text-slate-700 leading-relaxed">
+                  {selectedRisk.howToImprove || selectedRisk.mitigation}
+                </p>
+                <div className="bg-white/90 rounded-lg p-2.5 border border-emerald-100">
+                  <span className="text-[10px] font-bold uppercase text-emerald-700 block">
+                    Active Mitigation Measure
+                  </span>
+                  <span className="text-slate-800 font-medium">
+                    {selectedRisk.mitigation}
+                  </span>
+                </div>
+              </div>
+
+              {/* 3. Future Plan & Next Steps */}
+              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+                <div className="flex items-center gap-2 font-bold text-blue-950 text-sm">
+                  <ListChecks className="w-4 h-4 text-blue-600 shrink-0" />
+                  Future Action Plan &amp; Next Steps Required
+                </div>
+                <ul className="space-y-2">
+                  {(selectedRisk.futurePlan && selectedRisk.futurePlan.length > 0
+                    ? selectedRisk.futurePlan
+                    : [selectedRisk.mitigation]
+                  ).map((step, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 bg-white/90 p-2.5 rounded-lg border border-blue-100 text-slate-800"
+                    >
+                      <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                      <span className="leading-relaxed font-medium">{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="sticky bottom-0 bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              <div className="text-[11px] text-slate-600 flex items-center gap-2">
+                <span>Current Status:</span>
+                {selectedRisk.status === "Controlled" ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Controlled
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                    <Clock className="w-3.5 h-3.5" />
+                    Mitigating
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleToggleStatus(selectedRisk)}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs ${
+                    selectedRisk.status === "Controlled"
+                      ? "bg-amber-500 hover:bg-amber-600 text-white"
+                      : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                  }`}
+                >
+                  <ArrowRight className="w-3.5 h-3.5" />
+                  {selectedRisk.status === "Controlled"
+                    ? "Reopen as Mitigating"
+                    : "Mark as Controlled"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedRisk(null)}
+                  className="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 7. Add Risk Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-4"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-rose-100 text-rose-700 rounded-lg">
+                <span className="p-1.5 bg-blue-100 text-blue-700 rounded-lg">
                   <AlertTriangle className="w-4 h-4" />
                 </span>
-                <h3 className="text-base font-bold text-slate-900">
-                  Add Risk Assessment (Clause 6.1)
+                <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                  Add Multi-Standard Risk Assessment
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
               >
@@ -700,51 +1208,160 @@ export default function Risks() {
             </div>
 
             <form onSubmit={handleAddRisk} className="space-y-3 mt-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 font-semibold mb-1">
-                    Risk Code *
+                    ISO Standard *
+                  </label>
+                  <select
+                    value={newRisk.targetStandard}
+                    onChange={(e) =>
+                      setNewRisk({ ...newRisk, targetStandard: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {ISO_STANDARD_META.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.shortTitle} — {s.subtitle}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-slate-600 font-semibold mb-1">
+                    Assessment Code *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. RSK-OP-08"
+                    placeholder="e.g. HIRA-05 / CCP-04 / SOA-A8.1"
                     value={newRisk.code}
                     onChange={(e) => setNewRisk({ ...newRisk, code: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 font-semibold mb-1">
-                    Category *
+                    Category
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    placeholder="e.g. Mechanical Hazard / CCP-1 / Access Control"
                     value={newRisk.category}
                     onChange={(e) => setNewRisk({ ...newRisk, category: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="Operational">Operational</option>
-                    <option value="Supply Chain">Supply Chain</option>
-                    <option value="Compliance">Compliance</option>
-                    <option value="Financial">Financial</option>
-                    <option value="Human Resource">Human Resource</option>
-                    <option value="Cybersecurity & IT">Cybersecurity & IT</option>
-                  </select>
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-600 font-semibold mb-1">
+                    Standard Focus (Aspect / Hazard / CCP / SoA)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Critical Limit ≥ 72°C / Annex A.5.15"
+                    value={newRisk.domainFocus}
+                    onChange={(e) =>
+                      setNewRisk({ ...newRisk, domainFocus: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
                 </div>
               </div>
 
               <div>
                 <label className="block text-slate-600 font-semibold mb-1">
-                  Risk Event & Description *
+                  Risk / Hazard / Aspect Title *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. CNC Spindle breakdown due to lack of lubrication"
+                  placeholder="Describe the risk, aspect/impact, hazard, CCP, or SoA gap..."
                   value={newRisk.title}
                   onChange={(e) => setNewRisk({ ...newRisk, title: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-600 font-semibold mb-1">
+                    Root Cause
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="What triggers this risk?"
+                    value={newRisk.cause}
+                    onChange={(e) => setNewRisk({ ...newRisk, cause: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-600 font-semibold mb-1">
+                    Potential Consequence
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Impact if risk occurs"
+                    value={newRisk.consequence}
+                    onChange={(e) =>
+                      setNewRisk({ ...newRisk, consequence: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-600 font-semibold mb-1">
+                  Why This Risk Exists (Detailed Justification)
+                </label>
+                <textarea
+                  rows="2"
+                  placeholder="Explain why this vulnerability or hazard currently exists..."
+                  value={newRisk.whyRisk}
+                  onChange={(e) => setNewRisk({ ...newRisk, whyRisk: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                ></textarea>
+              </div>
+
+              <div>
+                <label className="block text-slate-600 font-semibold mb-1">
+                  How to Improve (Controls &amp; Best Practice) *
+                </label>
+                <textarea
+                  required
+                  rows="2"
+                  placeholder="Recommended controls, engineering fixes, or policy safeguards..."
+                  value={newRisk.howToImprove}
+                  onChange={(e) =>
+                    setNewRisk({
+                      ...newRisk,
+                      howToImprove: e.target.value,
+                      mitigation: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                ></textarea>
+              </div>
+
+              <div>
+                <label className="block text-slate-600 font-semibold mb-1">
+                  Future Plan &amp; Next Steps (One step per line)
+                </label>
+                <textarea
+                  rows="2"
+                  placeholder={"Step 1: Complete baseline inspection\nStep 2: Implement engineering interlock"}
+                  value={newRisk.futurePlanText}
+                  onChange={(e) =>
+                    setNewRisk({ ...newRisk, futurePlanText: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                ></textarea>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -754,7 +1371,9 @@ export default function Risks() {
                   </label>
                   <select
                     value={newRisk.likelihood}
-                    onChange={(e) => setNewRisk({ ...newRisk, likelihood: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setNewRisk({ ...newRisk, likelihood: Number(e.target.value) })
+                    }
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="1">1 - Rare</option>
@@ -770,7 +1389,9 @@ export default function Risks() {
                   </label>
                   <select
                     value={newRisk.impact}
-                    onChange={(e) => setNewRisk({ ...newRisk, impact: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setNewRisk({ ...newRisk, impact: Number(e.target.value) })
+                    }
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="1">1 - Negligible</option>
@@ -782,28 +1403,14 @@ export default function Risks() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-slate-600 font-semibold mb-1">
-                  Mitigation Action Plan *
-                </label>
-                <textarea
-                  required
-                  rows="2"
-                  placeholder="State preventive controls and actions to eliminate or reduce risk..."
-                  value={newRisk.mitigation}
-                  onChange={(e) => setNewRisk({ ...newRisk, mitigation: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                ></textarea>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 font-semibold mb-1">
                     Risk Owner
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Maintenance Head"
+                    placeholder="e.g. HSE Lead / CISO"
                     value={newRisk.owner}
                     onChange={(e) => setNewRisk({ ...newRisk, owner: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -834,7 +1441,7 @@ export default function Risks() {
                   type="submit"
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-sm"
                 >
-                  Save to Register
+                  Save Assessment
                 </button>
               </div>
             </form>

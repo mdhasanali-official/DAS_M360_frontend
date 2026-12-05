@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import StatCard from "../../../components/StatCard";
 
 const INITIAL_INTERNAL_ISSUES = [
   {
@@ -463,58 +464,11 @@ export default function Organization() {
       </div>
 
       {/* 2. PRIME SUMMARY METRICS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Internal issues</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">
-              {String(internalIssues.length).padStart(2, "0")}
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-1">Strengths & weaknesses.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Bell className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">External issues</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">
-              {String(externalIssues.length).padStart(2, "0")}
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-1">Opportunities & threats.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Globe2 className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Stakeholders</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">
-              {String(partiesList.length).padStart(2, "0")}
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-1">Interested parties.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <Users className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Reviewed & approved</p>
-            <h3 className="text-2xl font-bold text-emerald-600 mt-1.5 tabular-nums">
-              {approvedCount}/{internalIssues.length + externalIssues.length}
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-1">Clause 4.1 & 4.2 compliant.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-4 h-4" />
-          </span>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <StatCard title="Internal issues" value={String(internalIssues.length).padStart(2, "0")} subtitle="Strengths & weaknesses." icon={Bell} tone="blue" />
+        <StatCard title="External issues" value={String(externalIssues.length).padStart(2, "0")} subtitle="Opportunities & threats." icon={Globe2} tone="amber" />
+        <StatCard title="Stakeholders" value={String(partiesList.length).padStart(2, "0")} subtitle="Interested parties." icon={Users} tone="purple" />
+        <StatCard title="Reviewed & approved" value={`${approvedCount}/${internalIssues.length + externalIssues.length}`} subtitle="Clause 4.1 & 4.2 compliant." icon={ShieldCheck} tone="emerald" />
       </div>
 
       {/* 3. CLAUSE 4.1: INTERNAL & EXTERNAL ISSUES (PRIME WORKSPACE CARD) */}

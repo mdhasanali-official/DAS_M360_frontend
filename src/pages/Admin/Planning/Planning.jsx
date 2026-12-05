@@ -32,6 +32,7 @@ import {
   Legend,
 } from "recharts";
 import { toast } from "react-hot-toast";
+import StatCard from "../../../components/StatCard";
 
 // Multi-Year Strategic Roadmaps (2026 to 2030) - Core requirement from user
 const STRATEGIC_PLANS = {
@@ -164,51 +165,12 @@ export default function Planning() {
         </div>
       </div>
 
-      {/* 2. TOP STAT METRICS (PRIME STYLE) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Strategic objectives</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">08</h3>
-            <p className="text-[11px] text-emerald-600 font-medium mt-1">6 on track.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Target className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">High risk areas</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">03</h3>
-            <p className="text-[11px] text-rose-600 font-medium mt-1">Action required.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Action plans</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">24</h3>
-            <p className="text-[11px] text-slate-400 mt-1">18 in progress.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <ClipboardList className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">KPI targets</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">20</h3>
-            <p className="text-[11px] text-slate-400 mt-1">85% on track.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <TrendingUp className="w-4 h-4" />
-          </span>
-        </div>
+      {/* 2. TOP STAT METRICS */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <StatCard title="Strategic objectives" value="08" subtitle="6 on track." icon={Target} tone="emerald" />
+        <StatCard title="High risk areas" value="03" subtitle="Action required." icon={AlertTriangle} tone="rose" />
+        <StatCard title="Action plans" value="24" subtitle="18 in progress." icon={ClipboardList} tone="blue" />
+        <StatCard title="KPI targets" value="20" subtitle="85% on track." icon={TrendingUp} tone="purple" />
       </div>
 
       {/* 3. CORE SECTION: MULTI-YEAR STRATEGIC PLAN */}

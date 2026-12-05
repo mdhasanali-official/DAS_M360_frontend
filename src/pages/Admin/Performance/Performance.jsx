@@ -20,6 +20,7 @@ import {
   ArrowDownRight,
   Eye,
 } from "lucide-react";
+import StatCard from "../../../components/StatCard";
 import {
   ResponsiveContainer,
   BarChart,
@@ -127,73 +128,14 @@ export default function Performance() {
         </div>
       </div>
 
-      {/* 2. TOP 6 STAT CARDS (Exact match from screenshot) */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total KPIs</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">24</p>
-            <p className="text-[11px] text-emerald-600 font-bold mt-0.5">18 On Track</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <TrendingUp className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">KPI Achievement</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">87%</p>
-            <p className="text-[11px] text-blue-600 font-bold mt-0.5">↑ 6% vs Last Month</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Satisfaction</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">92%</p>
-            <p className="text-[11px] text-emerald-600 font-bold mt-0.5">Target ≥ 90%</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <FileCheck2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Internal Audit</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">3</p>
-            <p className="text-[11px] text-amber-600 font-bold mt-0.5">Open NCs</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Nonconformities</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">5</p>
-            <p className="text-[11px] text-emerald-600 font-bold mt-0.5">↓ 38% vs Last Month</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-            <Calendar className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Mgmt Review</p>
-            <p className="text-sm font-black text-slate-900 mt-1">On Schedule</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">20 Nov 2026</p>
-          </div>
-        </div>
+      {/* 2. TOP 6 STAT CARDS */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+        <StatCard title="Total KPIs" value="24" subtitle="18 On Track" icon={CheckCircle2} tone="emerald" />
+        <StatCard title="KPI Achievement" value="87%" subtitle="↑ 6% vs Last Month" icon={TrendingUp} tone="blue" />
+        <StatCard title="Satisfaction" value="92%" subtitle="Target ≥ 90%" icon={Users} tone="purple" />
+        <StatCard title="Internal Audit" value="3" subtitle="Open NCs" icon={FileCheck2} tone="amber" />
+        <StatCard title="Nonconformities" value="5" subtitle="↓ 38% vs Last Month" icon={AlertTriangle} tone="rose" />
+        <StatCard title="Mgmt Review" value="On Schedule" subtitle="20 Nov 2026" icon={Calendar} tone="sky" />
       </div>
 
       {/* 3. SECTION 1 & 2: KPI MONITORING (9.1) + CUSTOMER SATISFACTION (9.1.2) */}

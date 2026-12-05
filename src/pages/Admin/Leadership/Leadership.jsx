@@ -26,6 +26,7 @@ import {
   Cell,
 } from "recharts";
 import { toast } from "react-hot-toast";
+import StatCard from "../../../components/StatCard";
 
 // Leadership Performance Donut Data (92% Overall Commitment Achievement)
 const LEADERSHIP_PERF_DATA = [
@@ -79,62 +80,13 @@ export default function Leadership() {
         </div>
       </div>
 
-      {/* 2. TOP 5 PRIME STAT CARDS */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Policies</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">05</h3>
-            <p className="text-[11px] text-slate-400 mt-1">Active directives.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <FileText className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Quality objectives</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">08</h3>
-            <p className="text-[11px] text-emerald-600 font-medium mt-1">On track.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Target className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Responsibilities</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">24</h3>
-            <p className="text-[11px] text-slate-400 mt-1">Defined roles.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <GitFork className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Meetings</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">12</h3>
-            <p className="text-[11px] text-slate-400 mt-1">Scheduled this year.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <Users className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex items-start justify-between col-span-2 sm:col-span-1">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Commitment</p>
-            <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">92%</h3>
-            <p className="text-[11px] text-slate-400 mt-1">Achievement rate.</p>
-          </div>
-          <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-            <BarChart3 className="w-4 h-4" />
-          </span>
-        </div>
+      {/* 2. TOP 5 STAT CARDS (2 Balanced Rows) */}
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        <StatCard title="Policies" value="05" subtitle="Active directives." icon={FileText} tone="blue" className="lg:col-span-2" />
+        <StatCard title="Quality objectives" value="08" subtitle="On track." icon={Target} tone="emerald" className="lg:col-span-2" />
+        <StatCard title="Responsibilities" value="24" subtitle="Defined roles." icon={GitFork} tone="amber" className="lg:col-span-2" />
+        <StatCard title="Meetings" value="12" subtitle="Scheduled this year." icon={Users} tone="purple" className="lg:col-span-3" />
+        <StatCard title="Commitment" value="92%" subtitle="Achievement rate." icon={BarChart3} tone="sky" className="col-span-2 lg:col-span-3" />
       </div>
 
       {/* 3. SECTION 1 & 2: LEADERSHIP OVERVIEW (5.1) + QUALITY POLICY (5.2) */}

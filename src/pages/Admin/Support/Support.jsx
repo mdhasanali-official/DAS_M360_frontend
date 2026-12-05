@@ -25,6 +25,7 @@ import {
   FileSpreadsheet,
   Check,
 } from "lucide-react";
+import StatCard from "../../../components/StatCard";
 
 export default function Support({ defaultTab = "documents" }) {
   const [activeTab, setActiveTab] = useState(defaultTab);
@@ -371,84 +372,13 @@ export default function Support({ defaultTab = "documents" }) {
       </div>
 
       {/* 2. Top Summary Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
-            <FileText className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Total Docs
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">{documents.length}</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">Controlled & Active</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
-            <Users className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Training Done
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">18 / 22</h3>
-            <p className="text-[10px] text-indigo-600 font-medium">82% Plan Achieved</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
-            <Wrench className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Calibration
-            </p>
-            <h3 className="text-xl font-bold text-emerald-600">100%</h3>
-            <p className="text-[10px] text-slate-500 font-medium">14 Instruments OK</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Under Review
-            </p>
-            <h3 className="text-xl font-bold text-amber-600">1</h3>
-            <p className="text-[10px] text-slate-500 font-medium">SOP-PUR-002</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-purple-50 text-purple-600">
-            <Award className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Competence
-            </p>
-            <h3 className="text-xl font-bold text-purple-600">94%</h3>
-            <p className="text-[10px] text-slate-500 font-medium">Certified Workforce</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              ISO Status
-            </p>
-            <h3 className="text-base font-bold text-emerald-600">Audited</h3>
-            <p className="text-[10px] text-slate-500 font-medium">Clause 7 Compliant</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+        <StatCard title="Total Docs" value={documents.length} subtitle="Controlled & Active" icon={FileText} tone="blue" />
+        <StatCard title="Training Done" value="18 / 22" subtitle="82% Plan Achieved" icon={Users} tone="indigo" />
+        <StatCard title="Calibration" value="100%" subtitle="14 Instruments OK" icon={Wrench} tone="emerald" />
+        <StatCard title="Under Review" value="1" subtitle="SOP-PUR-002" icon={Clock} tone="amber" />
+        <StatCard title="Competence" value="94%" subtitle="Certified Workforce" icon={Award} tone="purple" />
+        <StatCard title="ISO Status" value="Audited" subtitle="Clause 7 Compliant" icon={ShieldCheck} tone="teal" />
       </div>
 
       {/* 3. Navigation Tabs */}

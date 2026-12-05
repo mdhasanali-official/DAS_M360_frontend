@@ -17,6 +17,7 @@ import {
   X,
   Check,
 } from "lucide-react";
+import StatCard from "../../../components/StatCard";
 
 export default function Audits() {
   const [activeTab, setActiveTab] = useState("schedule");
@@ -218,84 +219,13 @@ export default function Audits() {
       </div>
 
       {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
-            <Calendar className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Annual Program
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">{auditList.length}</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">Audits Planned</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Completed
-            </p>
-            <h3 className="text-xl font-bold text-emerald-600">3</h3>
-            <p className="text-[10px] text-slate-400 font-medium">60% Complete</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Upcoming
-            </p>
-            <h3 className="text-xl font-bold text-amber-600">2</h3>
-            <p className="text-[10px] text-slate-400 font-medium">Nov & Dec 2024</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-rose-50 text-rose-600">
-            <AlertCircle className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Major NCs
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">0</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">Zero Major Non-conf</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
-            <Award className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              CAPA Closure
-            </p>
-            <h3 className="text-xl font-bold text-indigo-600">100%</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">All 3 NCs Resolved</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              CB Status
-            </p>
-            <h3 className="text-base font-bold text-emerald-600">Certified</h3>
-            <p className="text-[10px] text-slate-400 font-medium">DAS ISO 9001:2015</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+        <StatCard title="Annual Program" value={auditList.length} subtitle="Audits Planned" icon={Calendar} tone="blue" />
+        <StatCard title="Completed" value="3" subtitle="60% Complete" icon={CheckCircle2} tone="emerald" />
+        <StatCard title="Upcoming" value="2" subtitle="Nov & Dec 2024" icon={Clock} tone="amber" />
+        <StatCard title="Major NCs" value="0" subtitle="Zero Major Non-conf" icon={AlertCircle} tone="rose" />
+        <StatCard title="CAPA Closure" value="100%" subtitle="All 3 NCs Resolved" icon={Award} tone="indigo" />
+        <StatCard title="CB Status" value="Certified" subtitle="DAS ISO 9001:2015" icon={ShieldCheck} tone="teal" />
       </div>
 
       {/* 3. Tab Buttons */}

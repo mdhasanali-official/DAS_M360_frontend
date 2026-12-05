@@ -193,7 +193,7 @@ export default function AdminLayout() {
         <AdminSidebar closeSidebar={() => setSidebarOpen(false)} />
       </div>
 
-      <div className="flex-1 lg:pl-[272px] flex flex-col min-w-0 min-h-screen">
+      <div className="flex-1 lg:pl-[248px] xl:pl-[264px] flex flex-col min-w-0 min-h-screen">
         <header className="sticky top-0 z-30 h-14 sm:h-16 bg-white border-b border-slate-200/80 px-3 sm:px-6 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
@@ -361,8 +361,10 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main ref={mainRef} className="flex-1 p-3 sm:p-6 overflow-x-hidden overflow-y-auto">
-          <Outlet />
+        <main ref={mainRef} className="flex-1 p-3 sm:p-5 lg:p-6 overflow-x-hidden overflow-y-auto">
+          <div className="max-w-[1680px] mx-auto w-full">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

@@ -523,52 +523,81 @@ export default function AdminDashboard() {
 
   const executiveKpis = [
     {
-      title: "Overall Compliance",
+      title: "Organisation Health",
+      value: "90%",
+      note: "Optimal · IMS Ready",
+      noteClass: "text-emerald-700",
+      cardClass: "bg-gradient-to-br from-emerald-100/80 via-teal-50/70 to-white border-emerald-200/90 border-t-[3px] border-t-emerald-500",
+      iconBg: "bg-emerald-600 text-white shadow-xs",
+      watermarkClass: "text-emerald-600",
+      icon: Activity,
+      gridSpan: "col-span-2 sm:col-span-2 lg:col-span-3",
+    },
+    {
+      title: "Compliance Health",
       value: "92%",
       note: "↑ +4.2% vs last quarter",
-      noteClass: "text-emerald-600",
-      iconBg: "bg-blue-50 text-blue-600",
+      noteClass: "text-blue-700",
+      cardClass: "bg-gradient-to-br from-blue-100/80 via-blue-50/70 to-white border-blue-200/90 border-t-[3px] border-t-blue-600",
+      iconBg: "bg-blue-600 text-white shadow-xs",
+      watermarkClass: "text-blue-600",
       icon: ShieldCheck,
+      gridSpan: "col-span-1 lg:col-span-3",
     },
     {
       title: "Objectives Achievement",
       value: "87%",
       note: "↑ +2.8% vs last quarter",
-      noteClass: "text-emerald-600",
-      iconBg: "bg-emerald-50 text-emerald-600",
+      noteClass: "text-indigo-700",
+      cardClass: "bg-gradient-to-br from-indigo-100/80 via-indigo-50/70 to-white border-indigo-200/90 border-t-[3px] border-t-indigo-600",
+      iconBg: "bg-indigo-600 text-white shadow-xs",
+      watermarkClass: "text-indigo-600",
       icon: Target,
+      gridSpan: "col-span-1 lg:col-span-3",
     },
     {
       title: "KPI Achievement",
       value: "78%",
       note: "↑ +6% vs last month",
-      noteClass: "text-emerald-600",
-      iconBg: "bg-sky-50 text-sky-600",
+      noteClass: "text-sky-700",
+      cardClass: "bg-gradient-to-br from-sky-100/80 via-cyan-50/70 to-white border-sky-200/90 border-t-[3px] border-t-sky-500",
+      iconBg: "bg-sky-600 text-white shadow-xs",
+      watermarkClass: "text-sky-600",
       icon: TrendingUp,
+      gridSpan: "col-span-1 lg:col-span-3",
     },
     {
       title: "Open Risks",
       value: "18",
       note: "4 High Priority",
-      noteClass: "text-rose-600",
-      iconBg: "bg-amber-50 text-amber-600",
+      noteClass: "text-amber-700",
+      cardClass: "bg-gradient-to-br from-amber-100/85 via-orange-50/65 to-white border-amber-200/90 border-t-[3px] border-t-amber-500",
+      iconBg: "bg-amber-500 text-white shadow-xs",
+      watermarkClass: "text-amber-600",
       icon: AlertTriangle,
+      gridSpan: "col-span-1 lg:col-span-4",
     },
     {
       title: "Overdue Actions",
       value: "07",
       note: "2 Need Escalation",
-      noteClass: "text-amber-600",
-      iconBg: "bg-rose-50 text-rose-600",
+      noteClass: "text-rose-700",
+      cardClass: "bg-gradient-to-br from-rose-100/80 via-red-50/65 to-white border-rose-200/90 border-t-[3px] border-t-rose-500",
+      iconBg: "bg-rose-600 text-white shadow-xs",
+      watermarkClass: "text-rose-600",
       icon: Clock,
+      gridSpan: "col-span-1 lg:col-span-4",
     },
     {
       title: "Open Audit Findings",
       value: "08",
       note: "NC: 4 | OFI: 3 | Obs: 1",
-      noteClass: "text-slate-500",
-      iconBg: "bg-purple-50 text-purple-600",
+      noteClass: "text-purple-700",
+      cardClass: "bg-gradient-to-br from-purple-100/80 via-violet-50/65 to-white border-purple-200/90 border-t-[3px] border-t-purple-600",
+      iconBg: "bg-purple-600 text-white shadow-xs",
+      watermarkClass: "text-purple-600",
       icon: ClipboardCheck,
+      gridSpan: "col-span-1 lg:col-span-4",
     },
   ];
 
@@ -694,24 +723,28 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* 1. PRIME EXECUTIVE KPI SUMMARY CARDS */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
+      {/* 1. PRIME EXECUTIVE KPI SUMMARY CARDS (2 Balanced Rows on Monitors) */}
+      <div className="grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4">
         {executiveKpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
             <div
               key={kpi.title}
-              className="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between"
+              className={`relative overflow-hidden rounded-xl p-4 sm:p-5 border shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[118px] sm:min-h-[130px] ${kpi.cardClass} ${kpi.gridSpan}`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-[11px] font-medium text-slate-500 leading-tight">{kpi.title}</p>
-                <span className={`w-7 h-7 rounded-lg ${kpi.iconBg} flex items-center justify-center shrink-0`}>
-                  <Icon className="w-3.5 h-3.5" />
+              <Icon
+                aria-hidden="true"
+                className={`pointer-events-none absolute -bottom-3 -right-3 w-20 h-20 sm:w-24 sm:h-24 opacity-[0.13] -rotate-12 ${kpi.watermarkClass}`}
+              />
+              <div className="relative z-10 flex items-start justify-between gap-2.5">
+                <p className="text-xs font-semibold text-slate-700 leading-snug">{kpi.title}</p>
+                <span className={`w-8 h-8 rounded-lg ${kpi.iconBg} flex items-center justify-center shrink-0`}>
+                  <Icon className="w-4 h-4" />
                 </span>
               </div>
-              <div className="mt-2">
-                <p className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums leading-none">{kpi.value}</p>
-                <p className={`text-[10px] sm:text-[10.5px] font-semibold mt-1.5 ${kpi.noteClass}`}>{kpi.note}</p>
+              <div className="relative z-10 mt-3">
+                <p className="text-2xl sm:text-[28px] font-bold text-slate-900 tabular-nums leading-none">{kpi.value}</p>
+                <p className={`text-[11px] font-semibold mt-2 ${kpi.noteClass}`}>{kpi.note}</p>
               </div>
             </div>
           );
@@ -720,8 +753,8 @@ export default function AdminDashboard() {
 
       {/* PRIME SECTION 1: ORGANIZATIONAL PERFORMANCE + HLS & PDCA PROGRESS + OBJECTIVES */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Organizational Performance & System Status (Col 5) */}
-        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
+        {/* Left: Organizational Performance & System Status */}
+        <div className="lg:col-span-6 xl:col-span-5 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <div>
@@ -772,8 +805,8 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Middle: HLS & PDCA Progress (Col 3) */}
-        <div className="lg:col-span-3 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
+        {/* Middle: HLS & PDCA Progress */}
+        <div className="lg:col-span-6 xl:col-span-3 bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <div>
@@ -810,8 +843,8 @@ export default function AdminDashboard() {
           </button>
         </div>
 
-        {/* Right: Objectives Achievement Top 5 (Col 4) */}
-        <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between">
+        {/* Right: Objectives Achievement Top 5 */}
+        <div className="lg:col-span-12 xl:col-span-4 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between">
           <div className="p-4 border-b border-slate-100 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-900">Objectives Achievement (Top 5)</h3>
@@ -869,7 +902,7 @@ export default function AdminDashboard() {
           </span>
         </div>
 
-        <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3">
           {managementAttentionAreas.map((area) => (
             <button
               key={area.title}

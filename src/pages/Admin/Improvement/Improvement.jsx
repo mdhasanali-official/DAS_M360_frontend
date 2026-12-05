@@ -21,6 +21,7 @@ import {
   Check,
   X,
 } from "lucide-react";
+import StatCard from "../../../components/StatCard";
 import {
   ResponsiveContainer,
   BarChart,
@@ -157,62 +158,13 @@ export default function Improvement() {
         </div>
       </div>
 
-      {/* 2. TOP 5 STAT CARDS (Exact match from screenshot) */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total NCs</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">12</p>
-            <p className="text-[11px] text-rose-600 font-bold mt-0.5">↑ 20% vs Last Qtr</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Corrective Actions</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">10</p>
-            <p className="text-[11px] text-emerald-600 font-bold mt-0.5">Closed: 8 (↗ 25%)</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
-            <Lightbulb className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Improvement Ideas</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">18</p>
-            <p className="text-[11px] text-orange-600 font-bold mt-0.5">Implemented: 11</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Target className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Improvement Projects</p>
-            <p className="text-xl font-black text-slate-900 mt-0.5">6</p>
-            <p className="text-[11px] text-blue-600 font-bold mt-0.5">On Track: 4</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm flex items-center gap-3.5 col-span-2 sm:col-span-1">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <BarChart3 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Improvement Rate</p>
-            <p className="text-xl font-black text-purple-700 mt-0.5">85%</p>
-            <p className="text-[11px] text-purple-600 font-bold mt-0.5">↑ 15% vs Last Qtr</p>
-          </div>
-        </div>
+      {/* 2. TOP 5 STAT CARDS (2 Balanced Rows) */}
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        <StatCard title="Total NCs" value="12" subtitle="↑ 20% vs Last Qtr" icon={AlertTriangle} tone="rose" className="lg:col-span-2" />
+        <StatCard title="Corrective Actions" value="10" subtitle="Closed: 8 (↗ 25%)" icon={CheckCircle2} tone="emerald" className="lg:col-span-2" />
+        <StatCard title="Improvement Ideas" value="18" subtitle="Implemented: 11" icon={Lightbulb} tone="orange" className="lg:col-span-2" />
+        <StatCard title="Improvement Projects" value="6" subtitle="On Track: 4" icon={Target} tone="blue" className="lg:col-span-3" />
+        <StatCard title="Improvement Rate" value="85%" subtitle="↑ 15% vs Last Qtr" icon={BarChart3} tone="purple" className="col-span-2 lg:col-span-3" />
       </div>
 
       {/* 3. SECTION 1 & 2: NONCONFORMITY TABLE (10.2) + CAPA WORKFLOW STEPS */}

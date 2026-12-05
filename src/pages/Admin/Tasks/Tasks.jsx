@@ -14,6 +14,7 @@ import {
   ArrowRight,
   TrendingUp,
 } from "lucide-react";
+import StatCard from "../../../components/StatCard";
 
 export default function Tasks() {
   const [statusFilter, setStatusFilter] = useState("all");
@@ -164,58 +165,11 @@ export default function Tasks() {
       </div>
 
       {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
-            <CheckSquare className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Total Tasks
-            </p>
-            <h3 className="text-xl font-bold text-slate-900">156</h3>
-            <p className="text-[10px] text-slate-400 font-medium">All Departments</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Completed
-            </p>
-            <h3 className="text-xl font-bold text-emerald-600">98</h3>
-            <p className="text-[10px] text-emerald-600 font-medium">63% Resolution Rate</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              In Progress
-            </p>
-            <h3 className="text-xl font-bold text-amber-600">46</h3>
-            <p className="text-[10px] text-amber-600 font-medium">Active Shop Floor</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-rose-50 text-rose-600">
-            <AlertCircle className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Overdue
-            </p>
-            <h3 className="text-xl font-bold text-rose-600">12</h3>
-            <p className="text-[10px] text-rose-600 font-medium">Attention Required</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+        <StatCard title="Total Tasks" value="156" subtitle="All Departments" icon={CheckSquare} tone="blue" />
+        <StatCard title="Completed" value="98" subtitle="63% Resolution Rate" icon={CheckCircle2} tone="emerald" />
+        <StatCard title="In Progress" value="46" subtitle="Active Shop Floor" icon={Clock} tone="amber" />
+        <StatCard title="Overdue" value="12" subtitle="Attention Required" icon={AlertCircle} tone="rose" />
       </div>
 
       {/* 3. Filter Bar */}
