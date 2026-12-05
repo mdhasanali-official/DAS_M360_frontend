@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Users,
@@ -23,10 +23,6 @@ import {
   FileCheck2,
   Bell,
   Plus,
-  Sun,
-  Sunrise,
-  Sunset,
-  Moon,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -44,6 +40,109 @@ import {
   Legend,
 } from "recharts";
 import { toast } from "react-hot-toast";
+
+function CelestialIllustration({ phase }) {
+  const uid = useId().replace(/:/g, "");
+  const morningId = `${uid}-morningSun`;
+  const noonId = `${uid}-noonSun`;
+  const eveSunId = `${uid}-eveSun`;
+  const eveMoonId = `${uid}-eveMoon`;
+  const nightMoonId = `${uid}-nightMoon`;
+
+  if (phase === "morning") {
+    return (
+      <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-11 sm:h-11 shrink-0" aria-hidden="true">
+        <defs>
+          <linearGradient id={morningId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fde047" />
+            <stop offset="100%" stopColor="#f97316" />
+          </linearGradient>
+        </defs>
+        <g className="animate-spin-slow origin-[24px_24px]">
+          <line x1="24" y1="5" x2="24" y2="10" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="24" y1="38" x2="24" y2="43" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="5" y1="24" x2="10" y2="24" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="38" y1="24" x2="43" y2="24" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="10.6" y1="10.6" x2="14.2" y2="14.2" stroke="#fbbf24" strokeWidth="2.3" strokeLinecap="round" />
+          <line x1="33.8" y1="33.8" x2="37.4" y2="37.4" stroke="#fbbf24" strokeWidth="2.3" strokeLinecap="round" />
+          <line x1="37.4" y1="10.6" x2="33.8" y2="14.2" stroke="#fbbf24" strokeWidth="2.3" strokeLinecap="round" />
+          <line x1="14.2" y1="33.8" x2="10.6" y2="37.4" stroke="#fbbf24" strokeWidth="2.3" strokeLinecap="round" />
+        </g>
+        <circle cx="24" cy="24" r="10" fill={`url(#${morningId})`} />
+      </svg>
+    );
+  }
+
+  if (phase === "afternoon") {
+    return (
+      <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-11 sm:h-11 shrink-0" aria-hidden="true">
+        <defs>
+          <linearGradient id={noonId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="55%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#ea580c" />
+          </linearGradient>
+        </defs>
+        <circle cx="24" cy="24" r="14" fill="#fde68a" opacity="0.45" className="animate-pulse" />
+        <g className="animate-spin-slow origin-[24px_24px]">
+          <line x1="24" y1="4" x2="24" y2="9" stroke="#f59e0b" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="24" y1="39" x2="24" y2="44" stroke="#f59e0b" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="4" y1="24" x2="9" y2="24" stroke="#f59e0b" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="39" y1="24" x2="44" y2="24" stroke="#f59e0b" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="9.9" y1="9.9" x2="13.5" y2="13.5" stroke="#fb923c" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="34.5" y1="34.5" x2="38.1" y2="38.1" stroke="#fb923c" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="38.1" y1="9.9" x2="34.5" y2="13.5" stroke="#fb923c" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="13.5" y1="34.5" x2="9.9" y2="38.1" stroke="#fb923c" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+        <circle cx="24" cy="24" r="10.5" fill={`url(#${noonId})`} />
+      </svg>
+    );
+  }
+
+  if (phase === "evening") {
+    return (
+      <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-11 sm:h-11 shrink-0" aria-hidden="true">
+        <defs>
+          <linearGradient id={eveSunId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fde047" />
+            <stop offset="100%" stopColor="#ea580c" />
+          </linearGradient>
+          <linearGradient id={eveMoonId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#818cf8" />
+            <stop offset="100%" stopColor="#4338ca" />
+          </linearGradient>
+        </defs>
+        <circle cx="19" cy="27" r="9.5" fill={`url(#${eveSunId})`} opacity="0.95" />
+        <path
+          d="M32 10c-5.4 0-9.8 4.2-10 9.6 0 .3 0 .6.1.9 1.9-1.1 4.2-1.4 6.5-.5 3.1 1.2 4.8 4.4 4.2 7.6-.2 1-.7 2-1.3 2.8 5.2-.4 9.5-4.7 9.5-10.1 0-5.7-4.5-10.3-9-10.3z"
+          fill={`url(#${eveMoonId})`}
+        />
+        <circle cx="12" cy="13" r="1.6" fill="#fbbf24" className="animate-twinkle" />
+        <circle cx="38" cy="11" r="1.4" fill="#a5b4fc" className="animate-twinkle" style={{ animationDelay: "0.8s" }} />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-11 sm:h-11 shrink-0" aria-hidden="true">
+      <defs>
+        <linearGradient id={nightMoonId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fde68a" />
+          <stop offset="60%" stopColor="#fbbf24" />
+          <stop offset="100%" stopColor="#f59e0b" />
+        </linearGradient>
+      </defs>
+      <circle cx="22" cy="25" r="14" fill="#6366f1" opacity="0.16" className="animate-pulse" />
+      <path
+        d="M27.5 11.5c-6.8 0-12.3 5.5-12.3 12.3 0 6.8 5.5 12.3 12.3 12.3 2.7 0 5.3-.9 7.3-2.5-1.1.3-2.2.4-3.3.4-5.7 0-10.3-4.6-10.3-10.3 0-4.7 3.1-8.7 7.4-10 .5-.2 1-.3 1.5-.4-.8-.1-1.7-1.8-2.6-1.8z"
+        fill={`url(#${nightMoonId})`}
+      />
+      <circle cx="34" cy="14" r="1.8" fill="#fbbf24" className="animate-twinkle" />
+      <circle cx="13" cy="14" r="1.3" fill="#818cf8" className="animate-twinkle" style={{ animationDelay: "0.7s" }} />
+      <circle cx="37" cy="26" r="1.4" fill="#fcd34d" className="animate-twinkle" style={{ animationDelay: "1.3s" }} />
+    </svg>
+  );
+}
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -80,49 +179,40 @@ export default function AdminDashboard() {
     const hour = now.getHours();
     if (hour >= 5 && hour < 12) {
       return {
+        phase: "morning",
         label: "Good Morning",
         gradient: "from-amber-50/85 via-white to-white",
-        borderTone: "border-amber-200/75",
-        iconWrap: "bg-amber-100/90 text-amber-600",
+        borderTone: "border-amber-200/75 border-l-4 border-l-amber-400",
         dotClass: "bg-amber-500",
-        Icon: Sunrise,
-        iconMotion: "animate-pulse",
       };
     }
     if (hour >= 12 && hour < 17) {
       return {
+        phase: "afternoon",
         label: "Good Afternoon",
         gradient: "from-sky-50/85 via-white to-white",
-        borderTone: "border-sky-200/75",
-        iconWrap: "bg-sky-100/90 text-sky-600",
+        borderTone: "border-sky-200/75 border-l-4 border-l-sky-500",
         dotClass: "bg-sky-500",
-        Icon: Sun,
-        iconMotion: "animate-spin-slow",
       };
     }
     if (hour >= 17 && hour < 21) {
       return {
+        phase: "evening",
         label: "Good Evening",
-        gradient: "from-indigo-50/80 via-white to-white",
-        borderTone: "border-indigo-200/75",
-        iconWrap: "bg-indigo-100/90 text-indigo-600",
+        gradient: "from-indigo-50/80 via-white to-amber-50/35",
+        borderTone: "border-indigo-200/75 border-l-4 border-l-indigo-500",
         dotClass: "bg-indigo-500",
-        Icon: Sunset,
-        iconMotion: "animate-pulse",
       };
     }
     return {
+      phase: "night",
       label: "Good Night",
-      gradient: "from-slate-100/90 via-white to-white",
-      borderTone: "border-slate-200/90",
-      iconWrap: "bg-slate-800 text-indigo-200",
-      dotClass: "bg-slate-600",
-      Icon: Moon,
-      iconMotion: "animate-pulse",
+      gradient: "from-slate-100/90 via-white to-indigo-50/45",
+      borderTone: "border-slate-200/90 border-l-4 border-l-indigo-600",
+      dotClass: "bg-indigo-600",
     };
   })();
 
-  const GreetingIcon = greetingConfig.Icon;
   const liveTimeText = now.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
@@ -533,34 +623,29 @@ export default function AdminDashboard() {
     <div className="space-y-4 sm:space-y-5 pb-8 font-sans">
       {/* SIMPLE & CLEAN TIME-AWARE WELCOME BAR */}
       <div
-        className={`animate-dash-welcome rounded-xl bg-gradient-to-r ${greetingConfig.gradient} border ${greetingConfig.borderTone} px-3.5 py-3 sm:px-5 sm:py-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4`}
+        className={`animate-dash-welcome rounded-xl bg-gradient-to-r ${greetingConfig.gradient} border ${greetingConfig.borderTone} px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4`}
       >
-        <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-3.5 min-w-0">
-          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-            <div
-              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 ${greetingConfig.iconWrap}`}
-            >
-              <GreetingIcon className={`w-4 h-4 sm:w-5 sm:h-5 ${greetingConfig.iconMotion}`} />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-[11px] sm:hidden font-medium text-slate-500">
-                Welcome back to DAS M360
-              </p>
-              <h2 className="hidden sm:block text-lg font-bold text-slate-900 tracking-tight">
-                {greetingConfig.label}, {currentUserName}
-              </h2>
-              <p className="hidden sm:block text-xs text-slate-500 mt-0.5">
-                Welcome back to DAS M360 Workspace
-              </p>
-            </div>
+        <div className="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[11px] sm:hidden font-medium text-slate-500">
+              Welcome back to DAS M360
+            </p>
+            <h2 className="hidden sm:block text-lg font-bold text-slate-900 tracking-tight">
+              {greetingConfig.label}, {currentUserName}
+            </h2>
+            <p className="hidden sm:block text-xs text-slate-500 mt-0.5">
+              Welcome back to DAS M360 Workspace
+            </p>
           </div>
 
-          <div className="flex sm:hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 shadow-2xs shrink-0">
-            <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${greetingConfig.dotClass}`} />
-            <span className="text-[11px] font-semibold text-slate-700 tabular-nums whitespace-nowrap">
-              {liveTimeText}
-            </span>
+          <div className="flex sm:hidden items-center gap-2 shrink-0">
+            <CelestialIllustration phase={greetingConfig.phase} />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 shadow-2xs shrink-0">
+              <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${greetingConfig.dotClass}`} />
+              <span className="text-[11px] font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+                {liveTimeText}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -568,11 +653,14 @@ export default function AdminDashboard() {
           {greetingConfig.label}, {currentUserName}
         </h2>
 
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200/90 shadow-2xs shrink-0">
-          <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${greetingConfig.dotClass}`} />
-          <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
-            {liveTimeText}
-          </span>
+        <div className="hidden sm:flex items-center gap-3 shrink-0">
+          <CelestialIllustration phase={greetingConfig.phase} />
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200/90 shadow-2xs shrink-0">
+            <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${greetingConfig.dotClass}`} />
+            <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+              {liveTimeText}
+            </span>
+          </div>
         </div>
       </div>
 
