@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import dasLogo from "../../assets/das-logo.png";
+import appLogo from "../../assets/logo.jpeg";
 import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "react-hot-toast";
 
@@ -47,14 +47,14 @@ export default function Login() {
       <div className="w-full flex-1 flex flex-col items-center justify-center">
         {/* লোগো ও হেডার */}
         <div className="text-center mb-8 flex flex-col items-center">
-          <div className="p-3.5 bg-[#0b1329] rounded-2xl shadow-xl border border-slate-800 mb-3 inline-block">
+          <div className="px-8 py-4 bg-white rounded-2xl shadow-lg shadow-slate-200/70 border border-slate-200/90 mb-3.5 inline-flex items-center justify-center">
             <img
-              src={dasLogo}
+              src={appLogo}
               alt="DAS M360 Management System ERP"
-              className="h-14 sm:h-16 w-auto object-contain"
+              className="h-16 sm:h-20 w-auto object-contain"
             />
           </div>
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-slate-500 font-medium tracking-wide">
             Integrated Management System ERP.
           </p>
         </div>

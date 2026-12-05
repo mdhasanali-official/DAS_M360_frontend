@@ -13,7 +13,6 @@ import {
   Filter,
   Search,
   ChevronRight,
-  Sparkles,
   Layers,
   ArrowRight,
   FileCheck2,

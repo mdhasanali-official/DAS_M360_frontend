@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  Layers,
   ChevronDown,
   LayoutGrid,
   Building2,
@@ -23,6 +22,8 @@ import {
   Check,
   X,
 } from "lucide-react";
+
+import appLogo from "../../assets/logo.jpeg";
 
 const CLIENT_WORKSPACES = [
   {
@@ -226,22 +227,26 @@ export default function AdminSidebar({ closeSidebar }) {
   return (
     <aside className="w-[272px] h-screen bg-[#0d1526] text-slate-300 flex flex-col border-r border-slate-800/90 select-none">
       {/* Top Brand Header (AS Prime / DAS M360 style) */}
-      <div className="px-4 py-4 border-b border-slate-800/80 flex items-center justify-between">
+      <div className="px-3.5 py-4 border-b border-slate-800/80 flex items-center justify-between gap-2">
         <div
           onClick={() => {
             navigate("/admin/dashboard");
             if (closeSidebar) closeSidebar();
           }}
-          className="flex items-center gap-3 cursor-pointer group"
+          className="flex items-center gap-3 cursor-pointer group min-w-0"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#192640] border border-slate-700/70 flex items-center justify-center shrink-0 group-hover:border-sky-400/50 transition">
-            <Layers className="w-5 h-5 text-sky-300" strokeWidth={1.8} />
+          <div className="w-[84px] h-11 rounded-xl bg-white px-2 py-1.5 shadow-md ring-1 ring-white/20 flex items-center justify-center shrink-0 overflow-hidden group-hover:ring-sky-400/70 transition">
+            <img
+              src={appLogo}
+              alt="DAS M360"
+              className="w-full h-full object-contain"
+            />
           </div>
-          <div className="leading-none">
-            <div className="text-[17px] font-bold tracking-tight text-white">
+          <div className="leading-none min-w-0">
+            <div className="text-[17px] font-bold tracking-tight text-white truncate">
               DAS M360
             </div>
-            <div className="text-[9px] font-semibold tracking-[0.14em] text-slate-400 uppercase mt-1">
+            <div className="text-[8.5px] font-semibold tracking-[0.12em] text-slate-400 uppercase mt-1 truncate">
               INTEGRATED MANAGEMENT
             </div>
           </div>

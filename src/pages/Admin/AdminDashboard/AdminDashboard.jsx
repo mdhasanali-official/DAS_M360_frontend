@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Users,
@@ -23,6 +23,10 @@ import {
   FileCheck2,
   Bell,
   Plus,
+  Sun,
+  Sunrise,
+  Sunset,
+  Moon,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -52,6 +56,77 @@ export default function AdminDashboard() {
   const [selectedDept, setSelectedDept] = useState("All Departments");
   const [searchEmployee, setSearchEmployee] = useState("");
   const [selectedDate, setSelectedDate] = useState(defaultFormattedDate);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const currentUserName = (() => {
+    try {
+      const raw = localStorage.getItem("userInfo");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.name) return parsed.name;
+      }
+    } catch {
+      // ignore invalid json
+    }
+    return "Administrator";
+  })();
+
+  const greetingConfig = (() => {
+    const hour = now.getHours();
+    if (hour >= 5 && hour < 12) {
+      return {
+        label: "Good Morning",
+        gradient: "from-amber-50/85 via-white to-white",
+        borderTone: "border-amber-200/75",
+        iconWrap: "bg-amber-100/90 text-amber-600",
+        dotClass: "bg-amber-500",
+        Icon: Sunrise,
+        iconMotion: "animate-pulse",
+      };
+    }
+    if (hour >= 12 && hour < 17) {
+      return {
+        label: "Good Afternoon",
+        gradient: "from-sky-50/85 via-white to-white",
+        borderTone: "border-sky-200/75",
+        iconWrap: "bg-sky-100/90 text-sky-600",
+        dotClass: "bg-sky-500",
+        Icon: Sun,
+        iconMotion: "animate-spin-slow",
+      };
+    }
+    if (hour >= 17 && hour < 21) {
+      return {
+        label: "Good Evening",
+        gradient: "from-indigo-50/80 via-white to-white",
+        borderTone: "border-indigo-200/75",
+        iconWrap: "bg-indigo-100/90 text-indigo-600",
+        dotClass: "bg-indigo-500",
+        Icon: Sunset,
+        iconMotion: "animate-pulse",
+      };
+    }
+    return {
+      label: "Good Night",
+      gradient: "from-slate-100/90 via-white to-white",
+      borderTone: "border-slate-200/90",
+      iconWrap: "bg-slate-800 text-indigo-200",
+      dotClass: "bg-slate-600",
+      Icon: Moon,
+      iconMotion: "animate-pulse",
+    };
+  })();
+
+  const GreetingIcon = greetingConfig.Icon;
+  const liveTimeText = now.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
   // Monthly Execution Trajectory (Past Month -> Current Month -> Next Month -> Target)
   const monthlyTrajectory = [
@@ -455,14 +530,59 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="space-y-5 pb-8 font-sans">
+    <div className="space-y-4 sm:space-y-5 pb-8 font-sans">
+      {/* SIMPLE & CLEAN TIME-AWARE WELCOME BAR */}
+      <div
+        className={`animate-dash-welcome rounded-xl bg-gradient-to-r ${greetingConfig.gradient} border ${greetingConfig.borderTone} px-3.5 py-3 sm:px-5 sm:py-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4`}
+      >
+        <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-3.5 min-w-0">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+            <div
+              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 ${greetingConfig.iconWrap}`}
+            >
+              <GreetingIcon className={`w-4 h-4 sm:w-5 sm:h-5 ${greetingConfig.iconMotion}`} />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-[11px] sm:hidden font-medium text-slate-500">
+                Welcome back to DAS M360
+              </p>
+              <h2 className="hidden sm:block text-lg font-bold text-slate-900 tracking-tight">
+                {greetingConfig.label}, {currentUserName}
+              </h2>
+              <p className="hidden sm:block text-xs text-slate-500 mt-0.5">
+                Welcome back to DAS M360 Workspace
+              </p>
+            </div>
+          </div>
+
+          <div className="flex sm:hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 shadow-2xs shrink-0">
+            <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${greetingConfig.dotClass}`} />
+            <span className="text-[11px] font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+              {liveTimeText}
+            </span>
+          </div>
+        </div>
+
+        <h2 className="sm:hidden text-[15px] font-bold text-slate-900 tracking-tight leading-snug">
+          {greetingConfig.label}, {currentUserName}
+        </h2>
+
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200/90 shadow-2xs shrink-0">
+          <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${greetingConfig.dotClass}`} />
+          <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+            {liveTimeText}
+          </span>
+        </div>
+      </div>
+
       {/* PRIME EXECUTIVE HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+          <div className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             OVERVIEW / MANAGEMENT SYSTEM
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
+          <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
             Executive Dashboard
           </h1>
           <p className="text-xs sm:text-[13px] text-slate-500 mt-0.5">
@@ -470,30 +590,30 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
-          <div className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 shadow-2xs">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <span>{selectedDate}</span>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 w-full md:w-auto">
+          <div className="flex items-center justify-center sm:justify-start gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 shadow-2xs">
+            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="truncate">{selectedDate}</span>
           </div>
           <button
             type="button"
             onClick={() => navigate("/admin/management-review")}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-sm"
+            className="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-sm"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Management Review</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Management Review</span>
           </button>
         </div>
       </div>
 
       {/* 1. PRIME EXECUTIVE KPI SUMMARY CARDS */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
         {executiveKpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
             <div
               key={kpi.title}
-              className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between"
+              className="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between"
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[11px] font-medium text-slate-500 leading-tight">{kpi.title}</p>
@@ -502,8 +622,8 @@ export default function AdminDashboard() {
                 </span>
               </div>
               <div className="mt-2">
-                <p className="text-2xl font-bold text-slate-900 tabular-nums leading-none">{kpi.value}</p>
-                <p className={`text-[10.5px] font-semibold mt-1.5 ${kpi.noteClass}`}>{kpi.note}</p>
+                <p className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums leading-none">{kpi.value}</p>
+                <p className={`text-[10px] sm:text-[10.5px] font-semibold mt-1.5 ${kpi.noteClass}`}>{kpi.note}</p>
               </div>
             </div>
           );
@@ -544,7 +664,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-4 gap-2 text-center">
+          <div className="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
             <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
               <div className="text-sm font-bold text-slate-900 tabular-nums">12</div>
               <div className="text-[10px] text-slate-500">Audits</div>
@@ -649,7 +769,7 @@ export default function AdminDashboard() {
 
       {/* MANAGEMENT ATTENTION BAR */}
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div className="px-4 sm:px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
             <h3 className="text-xs sm:text-sm font-bold text-slate-900">
