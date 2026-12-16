@@ -1,144 +1,45 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FileCheck2,
   Calendar,
   CheckCircle2,
   AlertCircle,
   Clock,
-  Download,
   Plus,
   Search,
-  Filter,
-  Eye,
   ShieldCheck,
   Award,
-  Users,
-  FileSpreadsheet,
   X,
-  Check,
+  Trash2,
 } from "lucide-react";
+import { toast } from "react-hot-toast";
 import StatCard from "../../../components/StatCard";
+import api from "../../../utils/api";
+import {
+  StatCardsSkeleton,
+  TableSkeleton,
+} from "../../../components/Shared/Skeleton";
+
+const AUDIT_STATUS_CYCLE = {
+  Scheduled: "In Progress",
+  "In Progress": "Completed",
+  Completed: "Scheduled",
+};
+
+const FINDING_STATUS_CYCLE = {
+  Open: "In Progress",
+  "In Progress": "Closed & Verified",
+  "Closed & Verified": "Open",
+};
 
 export default function Audits() {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("schedule");
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedAudit, setSelectedAudit] = useState(null);
 
-  // Annual Audit Program Data (Clause 9.2)
-  const [auditList, setAuditList] = useState([
-    {
-      id: "AUD-2024-01",
-      title: "Q1 Internal QMS Audit — Management, Sales & Procurement",
-      type: "Internal",
-      clauses: "Clause 4, 5, 6, 8.2, 8.4",
-      leadAuditor: "Md. Imran Hossain (Lead Auditor)",
-      auditeeDept: "Top Management, Sales, Purchase",
-      plannedDate: "2024-03-20",
-      status: "Completed",
-      findings: { major: 0, minor: 2, ofi: 3 },
-      closureStatus: "100% Closed",
-    },
-    {
-      id: "AUD-2024-02",
-      title: "Q2 Internal QMS Audit — Manufacturing, Assembly & QC Lab",
-      type: "Internal",
-      clauses: "Clause 7.1.5, 8.5, 8.6, 8.7",
-      leadAuditor: "Tanvir Ahmed (Certified Auditor)",
-      auditeeDept: "Production Lines 1-4, QC Metrology",
-      plannedDate: "2024-06-18",
-      status: "Completed",
-      findings: { major: 0, minor: 1, ofi: 2 },
-      closureStatus: "100% Closed",
-    },
-    {
-      id: "AUD-2024-03",
-      title: "Annual ISO 9001:2015 Surveillance Audit (DAS Certification)",
-      type: "External (CB)",
-      clauses: "Full Standard Scope (Clauses 4 to 10)",
-      leadAuditor: "DAS Certification Body Lead Auditor",
-      auditeeDept: "All Departments & Managing Director",
-      plannedDate: "2024-09-12",
-      status: "Completed",
-      findings: { major: 0, minor: 0, ofi: 2 },
-      closureStatus: "Certificate Maintained",
-    },
-    {
-      id: "AUD-2024-04",
-      title: "Q4 Internal QMS Audit — HR, Competence, Maintenance & IT",
-      type: "Internal",
-      clauses: "Clause 7.1, 7.2, 7.3, 7.4, 7.5",
-      leadAuditor: "Sadia Rahman (Internal Auditor)",
-      auditeeDept: "HR, Maintenance, IT, Document Control",
-      plannedDate: "2024-11-28",
-      status: "Scheduled",
-      findings: { major: 0, minor: 0, ofi: 0 },
-      closureStatus: "Preparation in Progress",
-    },
-    {
-      id: "AUD-2024-05",
-      title: "Tier-1 Raw Material Supplier Quality Audit",
-      type: "Supplier Audit",
-      clauses: "Clause 8.4 External Provider Control",
-      leadAuditor: "Kamal Uddin (Senior QC)",
-      auditeeDept: "Apex Steel Works Ltd. (Supplier Facility)",
-      plannedDate: "2024-12-10",
-      status: "Scheduled",
-      findings: { major: 0, minor: 0, ofi: 0 },
-      closureStatus: "Checklist Prepared",
-    },
-  ]);
-
-  // Audit Findings Log
-  const findingsLog = [
-    {
-      id: "FND-01",
-      auditRef: "AUD-2024-01",
-      clause: "Clause 8.4.2",
-      type: "Minor NC",
-      description: "One new vendor added to ERP without documented credit and quality rating assessment.",
-      dept: "Procurement",
-      capaRef: "CAPA-2024-04",
-      status: "Closed & Verified",
-      closureDate: "2024-04-10",
-    },
-    {
-      id: "FND-02",
-      auditRef: "AUD-2024-01",
-      clause: "Clause 7.5.3",
-      type: "Minor NC",
-      description: "Obsolete packing slip template rev 1.1 found printed at dispatch desk.",
-      dept: "Warehouse",
-      capaRef: "CAPA-2024-05",
-      status: "Closed & Verified",
-      closureDate: "2024-04-05",
-    },
-    {
-      id: "FND-03",
-      auditRef: "AUD-2024-02",
-      clause: "Clause 7.1.5",
-      type: "Minor NC",
-      description: "Digital caliper calibration sticker date obscured by cutting fluid spray.",
-      dept: "QC Inspection",
-      capaRef: "CAPA-2024-09",
-      status: "Closed & Verified",
-      closureDate: "2024-07-02",
-    },
-    {
-      id: "FND-04",
-      auditRef: "AUD-2024-03",
-      clause: "Clause 6.2",
-      type: "OFI (Opportunity)",
-      description: "Consider digitizing real-time scrap tracking on the shop floor LCD monitors.",
-      dept: "Production",
-      capaRef: "IMPR-2024-12",
-      status: "In Progress",
-      closureDate: "Target Dec 2024",
-    },
-  ];
-
-  // New Audit Form State
   const [newAudit, setNewAudit] = useState({
     title: "",
     type: "Internal",
@@ -148,41 +49,99 @@ export default function Audits() {
     plannedDate: "",
   });
 
-  const handleAddAudit = (e) => {
-    e.preventDefault();
-    if (!newAudit.title) return;
-    const item = {
-      id: `AUD-2024-0${auditList.length + 1}`,
-      ...newAudit,
-      status: "Scheduled",
-      findings: { major: 0, minor: 0, ofi: 0 },
-      closureStatus: "Scheduled",
-    };
-    setAuditList([...auditList, item]);
-    setIsModalOpen(false);
-    setNewAudit({
-      title: "",
-      type: "Internal",
-      clauses: "",
-      leadAuditor: "",
-      auditeeDept: "",
-      plannedDate: "",
-    });
-  };
-
-  const filteredAudits = auditList.filter((a) => {
-    const matchesSearch =
-      a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      a.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      a.auditeeDept.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      a.leadAuditor.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || a.status.toLowerCase() === statusFilter.toLowerCase();
-    return matchesSearch && matchesStatus;
+  const { data, isLoading } = useQuery({
+    queryKey: ["auditsData"],
+    queryFn: async () => {
+      const res = await api.get("/api/admin/audits");
+      return res.data;
+    },
+    staleTime: 0,
+    refetchOnMount: "always",
   });
+
+  const auditList = data?.audits || [];
+  const findingsLog = data?.findings || [];
+
+  const createAuditMutation = useMutation({
+    mutationFn: async (payload) => {
+      const res = await api.post("/api/admin/audits", payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["auditsData"] });
+      setIsModalOpen(false);
+      setNewAudit({
+        title: "",
+        type: "Internal",
+        clauses: "",
+        leadAuditor: "",
+        auditeeDept: "",
+        plannedDate: "",
+      });
+      toast.success("Audit scheduled successfully");
+    },
+    onError: () => toast.error("Failed to schedule audit"),
+  });
+
+  const updateAuditMutation = useMutation({
+    mutationFn: async ({ id, status }) => {
+      const res = await api.put(`/api/admin/audits/${id}`, { status });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["auditsData"] });
+      toast.success("Audit status updated");
+    },
+  });
+
+  const deleteAuditMutation = useMutation({
+    mutationFn: async (id) => {
+      await api.delete(`/api/admin/audits/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["auditsData"] });
+      toast.success("Audit deleted");
+    },
+  });
+
+  const updateFindingMutation = useMutation({
+    mutationFn: async ({ id, status }) => {
+      const res = await api.put(`/api/admin/audits/findings/${id}`, { status });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["auditsData"] });
+      toast.success("Finding status updated");
+    },
+  });
+
+  const filteredAudits = useMemo(() => {
+    const q = searchTerm.toLowerCase();
+    return auditList.filter((a) => {
+      const matchesSearch =
+        a.title.toLowerCase().includes(q) ||
+        (a.auditCode || "").toLowerCase().includes(q) ||
+        (a.auditeeDept || "").toLowerCase().includes(q) ||
+        (a.leadAuditor || "").toLowerCase().includes(q);
+      const matchesStatus =
+        statusFilter === "all" ||
+        a.status.toLowerCase() === statusFilter.toLowerCase();
+      return matchesSearch && matchesStatus;
+    });
+  }, [auditList, searchTerm, statusFilter]);
+
+  const completedCount = auditList.filter(
+    (a) => a.status === "Completed"
+  ).length;
+  const upcomingCount = auditList.filter(
+    (a) => a.status !== "Completed"
+  ).length;
+  const openFindings = findingsLog.filter(
+    (f) => f.status !== "Closed & Verified"
+  ).length;
 
   return (
     <div className="w-full space-y-5 pb-8 font-sans text-slate-800">
-      {/* 1. Top Header Banner */}
       <div className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -191,354 +150,379 @@ export default function Audits() {
                 <FileCheck2 className="w-6 h-6" />
               </span>
               <h1 className="text-2xl font-bold tracking-tight text-white">
-                Internal & External Audit Management
+                Internal &amp; External Audit Management
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur-md border border-white/30 uppercase tracking-wider">
                 Clause 9.2
               </span>
             </div>
             <p className="text-blue-100 text-sm max-w-2xl leading-relaxed">
-              Plan, execute, and verify internal audits, supplier audits, and third-party ISO 9001:2015 certification surveillance audits. Maintain auditor independence, track non-conformances, and verify CAPA resolution.
+              Plan, execute, and verify internal audits, supplier audits, and third-party certification surveillance audits.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setIsModalOpen(true)}
               className="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition shadow-sm active:scale-95"
             >
               <Plus className="w-4 h-4" />
               Schedule Audit
             </button>
-            <button className="flex items-center gap-2 px-4 py-2.5 bg-blue-800/60 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold backdrop-blur-md border border-white/20 transition active:scale-95">
-              <Download className="w-4 h-4" />
-              Export Audit Program
+          </div>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-5">
+          <StatCardsSkeleton count={6} />
+          <TableSkeleton rows={5} cols={6} />
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+            <StatCard
+              title="Annual Program"
+              value={auditList.length}
+              subtitle="Audits Planned"
+              icon={Calendar}
+              tone="blue"
+            />
+            <StatCard
+              title="Completed"
+              value={completedCount}
+              subtitle="Verified Runs"
+              icon={CheckCircle2}
+              tone="emerald"
+            />
+            <StatCard
+              title="Upcoming"
+              value={upcomingCount}
+              subtitle="Scheduled / Active"
+              icon={Clock}
+              tone="amber"
+            />
+            <StatCard
+              title="Open Findings"
+              value={openFindings}
+              subtitle="Action Required"
+              icon={AlertCircle}
+              tone="rose"
+            />
+            <StatCard
+              title="Findings Logged"
+              value={findingsLog.length}
+              subtitle="NC & OFI"
+              icon={Award}
+              tone="indigo"
+            />
+            <StatCard
+              title="CB Status"
+              value="Certified"
+              subtitle="Audit Ready"
+              icon={ShieldCheck}
+              tone="teal"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab("schedule")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === "schedule"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              <Calendar className="w-4 h-4" />
+              Annual Audit Program ({auditList.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("findings")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === "findings"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              <AlertCircle className="w-4 h-4" />
+              Audit Findings Log ({findingsLog.length})
             </button>
           </div>
-        </div>
-      </div>
 
-      {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
-        <StatCard title="Annual Program" value={auditList.length} subtitle="Audits Planned" icon={Calendar} tone="blue" />
-        <StatCard title="Completed" value="3" subtitle="60% Complete" icon={CheckCircle2} tone="emerald" />
-        <StatCard title="Upcoming" value="2" subtitle="Nov & Dec 2024" icon={Clock} tone="amber" />
-        <StatCard title="Major NCs" value="0" subtitle="Zero Major Non-conf" icon={AlertCircle} tone="rose" />
-        <StatCard title="CAPA Closure" value="100%" subtitle="All 3 NCs Resolved" icon={Award} tone="indigo" />
-        <StatCard title="CB Status" value="Certified" subtitle="DAS ISO 9001:2015" icon={ShieldCheck} tone="teal" />
-      </div>
-
-      {/* 3. Tab Buttons */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-        <button
-          onClick={() => setActiveTab("schedule")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === "schedule"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <Calendar className="w-4 h-4" />
-          Annual Audit Program ({auditList.length})
-        </button>
-        <button
-          onClick={() => setActiveTab("findings")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === "findings"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <AlertCircle className="w-4 h-4" />
-          Findings & Nonconformance Log ({findingsLog.length})
-        </button>
-      </div>
-
-      {/* TAB 1: Audit Program Schedule */}
-      {activeTab === "schedule" && (
-        <div className="space-y-4">
-          {/* Search Bar */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search audit by title, lead auditor, department..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold text-slate-500">Status:</span>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="all">All Audits</option>
-                <option value="completed">Completed</option>
-                <option value="scheduled">Scheduled</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Audits Table */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
-                  <tr>
-                    <th className="px-4 py-3">Audit ID / Type</th>
-                    <th className="px-4 py-3">Audit Title & Scope</th>
-                    <th className="px-4 py-3">Target Department</th>
-                    <th className="px-4 py-3">Lead Auditor</th>
-                    <th className="px-4 py-3">Planned Date</th>
-                    <th className="px-4 py-3">Findings</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredAudits.map((a) => (
-                    <tr key={a.id} className="hover:bg-slate-50/70 transition">
-                      <td className="px-4 py-3.5">
-                        <span className="font-bold text-blue-600 block">{a.id}</span>
-                        <span className="text-[10px] text-slate-400 font-medium">{a.type}</span>
-                      </td>
-                      <td className="px-4 py-3.5 max-w-xs">
-                        <div className="font-semibold text-slate-900 leading-snug">{a.title}</div>
-                        <div className="text-[11px] text-blue-600 font-medium mt-0.5">
-                          {a.clauses}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-700 font-medium">
-                        {a.auditeeDept}
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-800 font-medium">
-                        {a.leadAuditor}
-                      </td>
-                      <td className="px-4 py-3.5 font-semibold text-slate-900">
-                        {a.plannedDate}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        {a.status === "Completed" ? (
-                          <div className="text-[11px] font-medium space-y-0.5">
-                            <span className="text-emerald-700 font-bold">0 Major</span> •{" "}
-                            <span className="text-amber-700 font-bold">{a.findings.minor} Minor</span> •{" "}
-                            <span className="text-blue-700">{a.findings.ofi} OFI</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 text-[11px]">Pending Audit</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        {a.status === "Completed" ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <CheckCircle2 className="w-3 h-3" />
-                            Completed
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                            <Clock className="w-3 h-3" />
-                            Scheduled
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 text-right">
-                        <button
-                          onClick={() => setSelectedAudit(a)}
-                          className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                          title="View Audit Details"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: Findings Log */}
-      {activeTab === "findings" && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
-                <tr>
-                  <th className="px-4 py-3">Finding Ref</th>
-                  <th className="px-4 py-3">Audit / Clause</th>
-                  <th className="px-4 py-3">Classification</th>
-                  <th className="px-4 py-3">Non-conformance Description</th>
-                  <th className="px-4 py-3">Department</th>
-                  <th className="px-4 py-3">Corrective Action (CAPA)</th>
-                  <th className="px-4 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {findingsLog.map((f) => (
-                  <tr key={f.id} className="hover:bg-slate-50/70 transition">
-                    <td className="px-4 py-3 font-bold text-blue-600">{f.id}</td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-900">{f.auditRef}</div>
-                      <div className="text-[10px] text-slate-400">{f.clause}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          f.type.includes("Minor")
-                            ? "bg-amber-50 text-amber-700 border border-amber-200"
-                            : "bg-blue-50 text-blue-700 border border-blue-200"
-                        }`}
-                      >
-                        {f.type}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 max-w-sm text-slate-800">{f.description}</td>
-                    <td className="px-4 py-3 text-slate-700 font-medium">{f.dept}</td>
-                    <td className="px-4 py-3">
-                      <span className="font-mono text-blue-600 font-semibold">{f.capaRef}</span>
-                      <div className="text-[10px] text-slate-400">{f.closureDate}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3" />
-                        {f.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Add Audit Schedule Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-blue-100 text-blue-700 rounded-lg">
-                  <Calendar className="w-4 h-4" />
-                </span>
-                <h3 className="text-base font-bold text-slate-900">
-                  Plan & Schedule Audit (Clause 9.2)
-                </h3>
+          {activeTab === "schedule" && (
+            <div className="space-y-4">
+              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search audit code, title, department..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  />
+                </div>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700"
+                >
+                  <option value="all">All Status</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
               </div>
+
+              <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                      <tr>
+                        <th className="px-4 py-3">Audit Code</th>
+                        <th className="px-4 py-3">Audit Title &amp; Scope</th>
+                        <th className="px-4 py-3">Lead Auditor</th>
+                        <th className="px-4 py-3">Planned Date</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredAudits.map((a) => (
+                        <tr key={a._id} className="hover:bg-slate-50/70">
+                          <td className="px-4 py-3.5 font-bold text-blue-700">
+                            {a.auditCode}
+                          </td>
+                          <td className="px-4 py-3.5 max-w-sm">
+                            <div className="font-semibold text-slate-900">
+                              {a.title}
+                            </div>
+                            <div className="text-[10px] text-slate-500">
+                              {a.clauses} • {a.auditeeDept}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5 text-slate-700">
+                            {a.leadAuditor}
+                          </td>
+                          <td className="px-4 py-3.5 text-slate-600">
+                            {a.plannedDate}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateAuditMutation.mutate({
+                                  id: a._id,
+                                  status:
+                                    AUDIT_STATUS_CYCLE[a.status] || "Completed",
+                                })
+                              }
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                a.status === "Completed"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-amber-50 text-amber-700 border-amber-200"
+                              }`}
+                            >
+                              {a.status}
+                            </button>
+                          </td>
+                          <td className="px-4 py-3.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => deleteAuditMutation.mutate(a._id)}
+                              className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "findings" && (
+            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                    <tr>
+                      <th className="px-4 py-3">Finding ID</th>
+                      <th className="px-4 py-3">Clause / Type</th>
+                      <th className="px-4 py-3">Description</th>
+                      <th className="px-4 py-3">Department</th>
+                      <th className="px-4 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {findingsLog.map((f) => (
+                      <tr key={f._id} className="hover:bg-slate-50/70">
+                        <td className="px-4 py-3.5 font-bold text-blue-700">
+                          {f.findingCode}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span className="font-semibold text-slate-800 block">
+                            {f.clause}
+                          </span>
+                          <span className="text-[10px] text-rose-600 font-bold">
+                            {f.type}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 max-w-sm text-slate-700">
+                          {f.description}
+                        </td>
+                        <td className="px-4 py-3.5 text-slate-700">{f.dept}</td>
+                        <td className="px-4 py-3.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateFindingMutation.mutate({
+                                id: f._id,
+                                status:
+                                  FINDING_STATUS_CYCLE[f.status] ||
+                                  "Closed & Verified",
+                              })
+                            }
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                              f.status === "Closed & Verified"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-amber-50 text-amber-700 border-amber-200"
+                            }`}
+                          >
+                            {f.status}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-900">
+                Schedule Audit (Clause 9.2)
+              </h3>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-600"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            <form onSubmit={handleAddAudit} className="space-y-3 mt-4 text-xs">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                createAuditMutation.mutate(newAudit);
+              }}
+              className="space-y-3 mt-4 text-xs"
+            >
               <div>
-                <label className="block text-slate-600 font-semibold mb-1">
+                <label className="block font-semibold text-slate-600 mb-1">
                   Audit Title *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Q4 Internal Audit - Warehouse & Shipping"
                   value={newAudit.title}
-                  onChange={(e) => setNewAudit({ ...newAudit, title: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={(e) =>
+                    setNewAudit({ ...newAudit, title: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                 />
               </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-600 font-semibold mb-1">
-                    Audit Type *
+                  <label className="block font-semibold text-slate-600 mb-1">
+                    Type
                   </label>
                   <select
                     value={newAudit.type}
-                    onChange={(e) => setNewAudit({ ...newAudit, type: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={(e) =>
+                      setNewAudit({ ...newAudit, type: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                   >
-                    <option value="Internal">Internal QMS</option>
-                    <option value="External (CB)">External Certification Body</option>
+                    <option value="Internal">Internal</option>
+                    <option value="External (CB)">External (CB)</option>
                     <option value="Supplier Audit">Supplier Audit</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-600 font-semibold mb-1">
-                    Applicable ISO Clauses
+                  <label className="block font-semibold text-slate-600 mb-1">
+                    Planned Date
                   </label>
                   <input
-                    type="text"
-                    placeholder="e.g. Clause 8.5, 8.6, 7.5"
-                    value={newAudit.clauses}
-                    onChange={(e) => setNewAudit({ ...newAudit, clauses: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    type="date"
+                    value={newAudit.plannedDate}
+                    onChange={(e) =>
+                      setNewAudit({ ...newAudit, plannedDate: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                   />
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-600 font-semibold mb-1">
-                    Lead Auditor *
+                  <label className="block font-semibold text-slate-600 mb-1">
+                    Lead Auditor
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="Qualified Lead Auditor Name"
                     value={newAudit.leadAuditor}
-                    onChange={(e) => setNewAudit({ ...newAudit, leadAuditor: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={(e) =>
+                      setNewAudit({ ...newAudit, leadAuditor: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-600 font-semibold mb-1">
-                    Auditee Department *
+                  <label className="block font-semibold text-slate-600 mb-1">
+                    Auditee Department
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="e.g. Operations, Procurement"
                     value={newAudit.auditeeDept}
-                    onChange={(e) => setNewAudit({ ...newAudit, auditeeDept: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={(e) =>
+                      setNewAudit({ ...newAudit, auditeeDept: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                   />
                 </div>
               </div>
-
-              <div>
-                <label className="block text-slate-600 font-semibold mb-1">
-                  Planned Date *
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={newAudit.plannedDate}
-                  onChange={(e) => setNewAudit({ ...newAudit, plannedDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-lg font-medium"
+                  className="px-4 py-2 border border-slate-200 rounded-lg"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-sm"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold"
                 >
-                  Add to Audit Plan
+                  Schedule
                 </button>
               </div>
             </form>

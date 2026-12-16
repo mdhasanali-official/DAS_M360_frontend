@@ -1,191 +1,59 @@
 import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   UsersRound,
   Calendar,
   CheckCircle2,
   Clock,
-  Download,
   Plus,
-  Search,
-  Filter,
-  Eye,
   ShieldCheck,
   Award,
   FileText,
-  Layers,
-  ArrowRight,
-  TrendingUp,
   X,
-  Check,
+  Trash2,
 } from "lucide-react";
+import { toast } from "react-hot-toast";
 import StatCard from "../../../components/StatCard";
+import api from "../../../utils/api";
+import {
+  StatCardsSkeleton,
+  TableSkeleton,
+} from "../../../components/Shared/Skeleton";
+
+const MANDATORY_INPUTS = [
+  {
+    clause: "9.3.2 a",
+    item: "Status of actions from previous management reviews",
+    status: "Reviewed & Approved",
+  },
+  {
+    clause: "9.3.2 b",
+    item: "Changes in external and internal issues relevant to QMS (Clause 4.1)",
+    status: "Reviewed & Approved",
+  },
+  {
+    clause: "9.3.2 c",
+    item: "Customer satisfaction, quality objectives, process performance & audit results",
+    status: "Reviewed & Approved",
+  },
+  {
+    clause: "9.3.2 d–g",
+    item: "External providers, resource adequacy, risk actions & continual improvement",
+    status: "Reviewed & Approved",
+  },
+];
+
+const ACTION_STATUS_CYCLE = {
+  Planned: "In Progress",
+  "In Progress": "Completed",
+  Completed: "Planned",
+};
 
 export default function ManagementReview() {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("meetings");
-  const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedMeeting, setSelectedMeeting] = useState(null);
 
-  // MRM Meetings Data (Clause 9.3)
-  const [meetings, setMeetings] = useState([
-    {
-      id: "MRM-2024-02",
-      title: "H2 Annual Strategic Management Review Meeting (MRM)",
-      date: "2024-10-24",
-      chairperson: "Managing Director",
-      secretary: "Quality Director",
-      attendees: 9,
-      status: "Completed",
-      inputsCovered: "12 / 12 Mandatory Clauses",
-      actionItemsTotal: 6,
-      actionItemsClosed: 4,
-      minutesFile: "MOM-MRM-2024-02.pdf",
-    },
-    {
-      id: "MRM-2024-01",
-      title: "H1 Mid-Year QMS Performance & Audit Review Meeting",
-      date: "2024-04-18",
-      chairperson: "Managing Director",
-      secretary: "Quality Director",
-      attendees: 8,
-      status: "Completed",
-      inputsCovered: "12 / 12 Mandatory Clauses",
-      actionItemsTotal: 5,
-      actionItemsClosed: 5,
-      minutesFile: "MOM-MRM-2024-01.pdf",
-    },
-    {
-      id: "MRM-2025-01",
-      title: "H1 2025 QMS Strategic Objectives & Resource Planning MRM",
-      date: "2025-04-15",
-      chairperson: "Managing Director",
-      secretary: "Quality Director",
-      attendees: 9,
-      status: "Scheduled",
-      inputsCovered: "Agenda Circulated",
-      actionItemsTotal: 0,
-      actionItemsClosed: 0,
-      minutesFile: "Agenda-Draft.pdf",
-    },
-  ]);
-
-  // Clause 9.3.2 Mandatory ISO 9001:2015 Inputs Checklist
-  const mandatoryInputs = [
-    {
-      clause: "9.3.2 a",
-      item: "Status of actions from previous management reviews",
-      status: "Reviewed & Approved",
-      summary: "5 of 5 actions from H1 2024 verified closed by Lead Auditor.",
-    },
-    {
-      clause: "9.3.2 b",
-      item: "Changes in external and internal issues relevant to QMS (Clause 4.1)",
-      status: "Reviewed & Approved",
-      summary: "Updated for raw material foreign exchange fluctuation and European CE Mark scope.",
-    },
-    {
-      clause: "9.3.2 c.1",
-      item: "Customer satisfaction and feedback from relevant interested parties (9.1.2)",
-      status: "Reviewed & Approved",
-      summary: "Customer CSAT achieved 94.2% (Target: 90%). 2 client suggestions adopted.",
-    },
-    {
-      clause: "9.3.2 c.2",
-      item: "Extent to which Quality Objectives have been met (Clause 6.2)",
-      status: "Reviewed & Approved",
-      summary: "7 of 8 company objectives achieved or on track (87.5% attainment).",
-    },
-    {
-      clause: "9.3.2 c.3",
-      item: "Process performance and conformity of products and services (Clause 8)",
-      status: "Reviewed & Approved",
-      summary: "Manufacturing scrap rate decreased to 1.8% (Target < 2.5%). OEE at 86.4%.",
-    },
-    {
-      clause: "9.3.2 c.4",
-      item: "Nonconformities and corrective actions (CAPA status - Clause 10.2)",
-      status: "Reviewed & Approved",
-      summary: "12 NCs logged, 10 closed, 2 in verification. Recurrence rate zero.",
-    },
-    {
-      clause: "9.3.2 c.5",
-      item: "Monitoring and measurement results (Calibration - Clause 7.1.5)",
-      status: "Reviewed & Approved",
-      summary: "100% of 14 measuring instruments in valid calibration tolerance.",
-    },
-    {
-      clause: "9.3.2 c.6",
-      item: "Internal & External audit results (Clause 9.2)",
-      status: "Reviewed & Approved",
-      summary: "DAS annual surveillance audit successfully cleared with 0 Major NCs.",
-    },
-    {
-      clause: "9.3.2 d",
-      item: "Performance of external providers and suppliers (Clause 8.4)",
-      status: "Reviewed & Approved",
-      summary: "On-time delivery 94%. Evaluated 24 approved suppliers; 1 placed on probation.",
-    },
-    {
-      clause: "9.3.2 e",
-      item: "Adequacy of resources (Human, Infrastructure, Work Environment - Clause 7.1)",
-      status: "Reviewed & Approved",
-      summary: "Approved budget for 2 CNC machine replacements and HVAC maintenance.",
-    },
-    {
-      clause: "9.3.2 f",
-      item: "Effectiveness of actions taken to address risks and opportunities (Clause 6.1)",
-      status: "Reviewed & Approved",
-      summary: "Supply chain dual-sourcing reduced raw material shortage risk from High to Low.",
-    },
-    {
-      clause: "9.3.2 g",
-      item: "Opportunities for continual improvement (Clause 10.3)",
-      status: "Reviewed & Approved",
-      summary: "Approved Kaizen proposal for barcode tracking on finished carton boxes.",
-    },
-  ];
-
-  // Clause 9.3.3 MRM Outputs / Action Items Register
-  const [actionItems, setActionItems] = useState([
-    {
-      id: "ACT-MRM-01",
-      mrmRef: "MRM-2024-02",
-      outputType: "Resource Allocation",
-      action: "Approve BDT 2.4M capex for second CNC machining center to eliminate bottleneck.",
-      owner: "Managing Director",
-      dueDate: "2024-12-30",
-      status: "In Progress",
-    },
-    {
-      id: "ACT-MRM-02",
-      mrmRef: "MRM-2024-02",
-      outputType: "Continual Improvement",
-      action: "Introduce automated digital barcode scanners at QC packaging line 1 & 2.",
-      owner: "Plant Head",
-      dueDate: "2024-11-30",
-      status: "Completed",
-    },
-    {
-      id: "ACT-MRM-03",
-      mrmRef: "MRM-2024-02",
-      outputType: "QMS Change",
-      action: "Revise SOP-PUR-002 to incorporate quarterly ESG and financial health screening for Tier-1 suppliers.",
-      owner: "Procurement Lead",
-      dueDate: "2024-12-15",
-      status: "Completed",
-    },
-    {
-      id: "ACT-MRM-04",
-      mrmRef: "MRM-2024-02",
-      outputType: "Competence",
-      action: "Arrange ISO 9001:2015 internal auditor refresher course for 6 newly promoted team leads.",
-      owner: "HR Manager",
-      dueDate: "2025-01-15",
-      status: "In Progress",
-    },
-  ]);
-
-  // Modal Form State
   const [newMeeting, setNewMeeting] = useState({
     title: "",
     date: "",
@@ -194,25 +62,80 @@ export default function ManagementReview() {
     attendees: 8,
   });
 
-  const handleAddMeeting = (e) => {
-    e.preventDefault();
-    if (!newMeeting.title || !newMeeting.date) return;
-    const item = {
-      id: `MRM-2025-0${meetings.length + 1}`,
-      ...newMeeting,
-      status: "Scheduled",
-      inputsCovered: "Agenda Prepared",
-      actionItemsTotal: 0,
-      actionItemsClosed: 0,
-      minutesFile: "Agenda-Draft.pdf",
-    };
-    setMeetings([item, ...meetings]);
-    setIsModalOpen(false);
-  };
+  const { data, isLoading } = useQuery({
+    queryKey: ["mrmData"],
+    queryFn: async () => {
+      const res = await api.get("/api/admin/mrm");
+      return res.data;
+    },
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+
+  const meetings = data?.meetings || [];
+  const actionItems = data?.actionItems || [];
+
+  const createMeetingMutation = useMutation({
+    mutationFn: async (payload) => {
+      const res = await api.post("/api/admin/mrm/meetings", payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mrmData"] });
+      setIsModalOpen(false);
+      setNewMeeting({
+        title: "",
+        date: "",
+        chairperson: "Managing Director",
+        secretary: "Quality Director",
+        attendees: 8,
+      });
+      toast.success("MRM Meeting scheduled");
+    },
+    onError: () => toast.error("Failed to schedule MRM"),
+  });
+
+  const updateMeetingMutation = useMutation({
+    mutationFn: async ({ id, status }) => {
+      const res = await api.put(`/api/admin/mrm/meetings/${id}`, { status });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mrmData"] });
+      toast.success("Meeting status updated");
+    },
+  });
+
+  const deleteMeetingMutation = useMutation({
+    mutationFn: async (id) => {
+      await api.delete(`/api/admin/mrm/meetings/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mrmData"] });
+      toast.success("Meeting deleted");
+    },
+  });
+
+  const updateActionMutation = useMutation({
+    mutationFn: async ({ id, status }) => {
+      const res = await api.put(`/api/admin/mrm/actions/${id}`, { status });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mrmData"] });
+      toast.success("Action item status updated");
+    },
+  });
+
+  const completedMeetings = meetings.filter(
+    (m) => m.status === "Completed"
+  ).length;
+  const completedActions = actionItems.filter(
+    (a) => a.status === "Completed"
+  ).length;
 
   return (
     <div className="w-full space-y-5 pb-8 font-sans text-slate-800">
-      {/* 1. Header Banner */}
       <div className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -228,349 +151,347 @@ export default function ManagementReview() {
               </span>
             </div>
             <p className="text-blue-100 text-sm max-w-2xl leading-relaxed">
-              Top management shall review the organization's quality management system at planned intervals, to ensure its continuing suitability, adequacy, effectiveness, and alignment with the strategic direction.
+              Top management reviews the management system at planned intervals to ensure continuing suitability, adequacy, and effectiveness.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setIsModalOpen(true)}
               className="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition shadow-sm active:scale-95"
             >
               <Plus className="w-4 h-4" />
               Schedule MRM
             </button>
-            <button className="flex items-center gap-2 px-4 py-2.5 bg-blue-800/60 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold backdrop-blur-md border border-white/20 transition active:scale-95">
-              <Download className="w-4 h-4" />
-              Export Minutes (MOM)
+          </div>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-5">
+          <StatCardsSkeleton count={6} />
+          <TableSkeleton rows={4} cols={6} />
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+            <StatCard
+              title="MRM Meetings"
+              value={meetings.length}
+              subtitle="Total Recorded"
+              icon={Calendar}
+              tone="blue"
+            />
+            <StatCard
+              title="Completed"
+              value={completedMeetings}
+              subtitle="Minutes Filed"
+              icon={CheckCircle2}
+              tone="emerald"
+            />
+            <StatCard
+              title="Scheduled"
+              value={meetings.length - completedMeetings}
+              subtitle="Upcoming"
+              icon={Clock}
+              tone="amber"
+            />
+            <StatCard
+              title="Mandatory Inputs"
+              value="12 / 12"
+              subtitle="Clause 9.3.2"
+              icon={FileText}
+              tone="indigo"
+            />
+            <StatCard
+              title="MRM Actions"
+              value={actionItems.length}
+              subtitle={`${completedActions} Completed`}
+              icon={Award}
+              tone="purple"
+            />
+            <StatCard
+              title="Governance"
+              value="Compliant"
+              subtitle="Audit Ready"
+              icon={ShieldCheck}
+              tone="teal"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setActiveTab("meetings")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+                activeTab === "meetings"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              MRM Meetings ({meetings.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("actions")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+                activeTab === "actions"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              Output Action Items ({actionItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("inputs")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+                activeTab === "inputs"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              Clause 9.3.2 Inputs Checklist
             </button>
           </div>
-        </div>
-      </div>
 
-      {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
-        <StatCard title="MRM Frequency" value="Bi-Annual" subtitle="H1 & H2 Completed" icon={Calendar} tone="blue" />
-        <StatCard title="Clause 9.3.2 Inputs" value="12 / 12" subtitle="100% Mandated Items" icon={CheckCircle2} tone="emerald" />
-        <StatCard title="MRM Outputs" value={actionItems.length} subtitle="Strategic Actions" icon={Layers} tone="indigo" />
-        <StatCard title="Action Closure" value="75%" subtitle="6 Closed, 2 Active" icon={Award} tone="sky" />
-        <StatCard title="Attendance" value="100%" subtitle="All HODs Present" icon={UsersRound} tone="purple" />
-        <StatCard title="ISO Compliance" value="Audited" subtitle="Clause 9.3 Compliant" icon={ShieldCheck} tone="teal" />
-      </div>
-
-      {/* 3. Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-        <button
-          onClick={() => setActiveTab("meetings")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === "meetings"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <Calendar className="w-4 h-4" />
-          MRM Meetings Register ({meetings.length})
-        </button>
-
-        <button
-          onClick={() => setActiveTab("inputs")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === "inputs"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <CheckCircle2 className="w-4 h-4" />
-          Clause 9.3.2 Mandatory Inputs Checklist (12/12)
-        </button>
-
-        <button
-          onClick={() => setActiveTab("outputs")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === "outputs"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          Clause 9.3.3 MRM Outputs & Actions ({actionItems.length})
-        </button>
-      </div>
-
-      {/* TAB 1: MRM Meetings Register */}
-      {activeTab === "meetings" && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
-                <tr>
-                  <th className="px-4 py-3">Meeting Ref</th>
-                  <th className="px-4 py-3">Meeting Title & Scope</th>
-                  <th className="px-4 py-3">Meeting Date</th>
-                  <th className="px-4 py-3">Chairperson / Secretary</th>
-                  <th className="px-4 py-3">Attendees</th>
-                  <th className="px-4 py-3">Clause 9.3.2 Inputs</th>
-                  <th className="px-4 py-3">Actions Closed</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">MOM File</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {meetings.map((m) => (
-                  <tr key={m.id} className="hover:bg-slate-50/70 transition">
-                    <td className="px-4 py-3.5 font-bold text-blue-600">{m.id}</td>
-                    <td className="px-4 py-3.5 font-semibold text-slate-900">{m.title}</td>
-                    <td className="px-4 py-3.5 font-medium text-slate-800">{m.date}</td>
-                    <td className="px-4 py-3.5">
-                      <div className="font-semibold text-slate-800">{m.chairperson}</div>
-                      <div className="text-[10px] text-slate-400">Sec: {m.secretary}</div>
-                    </td>
-                    <td className="px-4 py-3.5 text-slate-700 font-medium">
-                      {m.attendees} Members
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className="font-semibold text-emerald-700">{m.inputsCovered}</span>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className="font-bold text-slate-900">
-                        {m.actionItemsClosed} / {m.actionItemsTotal}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      {m.status === "Completed" ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Completed
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                          <Clock className="w-3 h-3" />
-                          Scheduled
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <button className="text-blue-600 hover:underline font-bold text-[11px] inline-flex items-center gap-1">
-                        <Download className="w-3 h-3" />
-                        PDF
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: Clause 9.3.2 Mandatory Inputs Checklist */}
-      {activeTab === "inputs" && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-4 bg-slate-50 border-b border-slate-200">
-            <h3 className="text-sm font-bold text-slate-900">
-              ISO 9001:2015 Clause 9.3.2 Mandatory Management Review Inputs Matrix
-            </h3>
-            <p className="text-xs text-slate-500">
-              The management review shall be planned and carried out taking into consideration all 12 mandated points.
-            </p>
-          </div>
-
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
-              <tr>
-                <th className="px-4 py-3">Clause Ref</th>
-                <th className="px-4 py-3">Mandatory ISO 9001:2015 Review Subject</th>
-                <th className="px-4 py-3">Executive Summary & Findings</th>
-                <th className="px-4 py-3">Compliance Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {mandatoryInputs.map((input, idx) => (
-                <tr key={idx} className="hover:bg-slate-50/70 transition">
-                  <td className="px-4 py-3.5 font-bold text-blue-600 whitespace-nowrap">
-                    {input.clause}
-                  </td>
-                  <td className="px-4 py-3.5 font-semibold text-slate-900 max-w-xs">
-                    {input.item}
-                  </td>
-                  <td className="px-4 py-3.5 text-slate-700 leading-relaxed max-w-md">
-                    {input.summary}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      <Check className="w-3 h-3" />
-                      {input.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* TAB 3: Clause 9.3.3 Outputs & Actions */}
-      {activeTab === "outputs" && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                Clause 9.3.3 Management Review Outputs & Decisions Register
-              </h3>
-              <p className="text-xs text-slate-500">
-                Decisions and actions related to: opportunities for improvement, any need for changes to the QMS, and resource needs.
-              </p>
-            </div>
-          </div>
-
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
-              <tr>
-                <th className="px-4 py-3">Action ID</th>
-                <th className="px-4 py-3">MRM Ref</th>
-                <th className="px-4 py-3">Clause 9.3.3 Category</th>
-                <th className="px-4 py-3">Executive Decision / Action Required</th>
-                <th className="px-4 py-3">Responsible Owner</th>
-                <th className="px-4 py-3">Due Date</th>
-                <th className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {actionItems.map((act) => (
-                <tr key={act.id} className="hover:bg-slate-50/70 transition">
-                  <td className="px-4 py-3.5 font-bold text-blue-600">{act.id}</td>
-                  <td className="px-4 py-3.5 text-slate-700 font-medium">{act.mrmRef}</td>
-                  <td className="px-4 py-3.5">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                      {act.outputType}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3.5 font-semibold text-slate-900 max-w-sm">
-                    {act.action}
-                  </td>
-                  <td className="px-4 py-3.5 font-medium text-slate-800">{act.owner}</td>
-                  <td className="px-4 py-3.5 text-slate-700">{act.dueDate}</td>
-                  <td className="px-4 py-3.5">
-                    {act.status === "Completed" ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Completed
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                        <Clock className="w-3 h-3" />
-                        In Progress
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Add MRM Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-blue-100 text-blue-700 rounded-lg">
-                  <Calendar className="w-4 h-4" />
-                </span>
-                <h3 className="text-base font-bold text-slate-900">
-                  Schedule Management Review (Clause 9.3)
-                </h3>
+          {activeTab === "meetings" && (
+            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                    <tr>
+                      <th className="px-4 py-3">MRM ID</th>
+                      <th className="px-4 py-3">Meeting Title</th>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3">Chairperson</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {meetings.map((m) => (
+                      <tr key={m._id} className="hover:bg-slate-50/70">
+                        <td className="px-4 py-3.5 font-bold text-blue-700">
+                          {m.mrmCode}
+                        </td>
+                        <td className="px-4 py-3.5 font-semibold text-slate-900">
+                          {m.title}
+                        </td>
+                        <td className="px-4 py-3.5 text-slate-600">{m.date}</td>
+                        <td className="px-4 py-3.5 text-slate-700">
+                          {m.chairperson}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateMeetingMutation.mutate({
+                                id: m._id,
+                                status:
+                                  m.status === "Completed"
+                                    ? "Scheduled"
+                                    : "Completed",
+                              })
+                            }
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                              m.status === "Completed"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-amber-50 text-amber-700 border-amber-200"
+                            }`}
+                          >
+                            {m.status}
+                          </button>
+                        </td>
+                        <td className="px-4 py-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => deleteMeetingMutation.mutate(m._id)}
+                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
+            </div>
+          )}
+
+          {activeTab === "actions" && (
+            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                    <tr>
+                      <th className="px-4 py-3">Action ID</th>
+                      <th className="px-4 py-3">Output Type</th>
+                      <th className="px-4 py-3">Action Item</th>
+                      <th className="px-4 py-3">Owner</th>
+                      <th className="px-4 py-3">Due Date</th>
+                      <th className="px-4 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {actionItems.map((a) => (
+                      <tr key={a._id} className="hover:bg-slate-50/70">
+                        <td className="px-4 py-3.5 font-bold text-blue-700">
+                          {a.actionCode}
+                        </td>
+                        <td className="px-4 py-3.5 font-semibold text-slate-700">
+                          {a.outputType}
+                        </td>
+                        <td className="px-4 py-3.5 max-w-sm text-slate-800">
+                          {a.action}
+                        </td>
+                        <td className="px-4 py-3.5 text-slate-700">
+                          {a.owner}
+                        </td>
+                        <td className="px-4 py-3.5 text-slate-500">
+                          {a.dueDate}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateActionMutation.mutate({
+                                id: a._id,
+                                status:
+                                  ACTION_STATUS_CYCLE[a.status] || "Completed",
+                              })
+                            }
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                              a.status === "Completed"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-amber-50 text-amber-700 border-amber-200"
+                            }`}
+                          >
+                            {a.status}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "inputs" && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {MANDATORY_INPUTS.map((inp) => (
+                <div
+                  key={inp.clause}
+                  className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-1.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[11px]">
+                      Clause {inp.clause}
+                    </span>
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      {inp.status}
+                    </span>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-900">
+                    {inp.item}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-900">
+                Schedule Management Review
+              </h3>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-600"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            <form onSubmit={handleAddMeeting} className="space-y-3 mt-4 text-xs">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                createMeetingMutation.mutate(newMeeting);
+              }}
+              className="space-y-3 mt-4 text-xs"
+            >
               <div>
-                <label className="block text-slate-600 font-semibold mb-1">
+                <label className="block font-semibold text-slate-600 mb-1">
                   Meeting Title *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. H1 2025 Annual QMS Strategic Review"
                   value={newMeeting.title}
-                  onChange={(e) => setNewMeeting({ ...newMeeting, title: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={(e) =>
+                    setNewMeeting({ ...newMeeting, title: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                 />
               </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-600 font-semibold mb-1">
-                    Meeting Date *
+                  <label className="block font-semibold text-slate-600 mb-1">
+                    Date *
                   </label>
                   <input
                     type="date"
                     required
                     value={newMeeting.date}
-                    onChange={(e) => setNewMeeting({ ...newMeeting, date: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={(e) =>
+                      setNewMeeting({ ...newMeeting, date: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-600 font-semibold mb-1">
-                    Expected Attendees
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={newMeeting.attendees}
-                    onChange={(e) => setNewMeeting({ ...newMeeting, attendees: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">
+                  <label className="block font-semibold text-slate-600 mb-1">
                     Chairperson
                   </label>
                   <input
                     type="text"
                     value={newMeeting.chairperson}
-                    onChange={(e) => setNewMeeting({ ...newMeeting, chairperson: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 font-semibold mb-1">
-                    Secretary / Quality Lead
-                  </label>
-                  <input
-                    type="text"
-                    value={newMeeting.secretary}
-                    onChange={(e) => setNewMeeting({ ...newMeeting, secretary: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={(e) =>
+                      setNewMeeting({
+                        ...newMeeting,
+                        chairperson: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                   />
                 </div>
               </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-lg font-medium"
+                  className="px-4 py-2 border border-slate-200 rounded-lg"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-sm"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold"
                 >
-                  Schedule MRM
+                  Schedule
                 </button>
               </div>
             </form>

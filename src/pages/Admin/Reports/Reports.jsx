@@ -1,26 +1,36 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   FileBarChart2,
   Download,
-  Calendar,
-  Filter,
   Search,
   CheckCircle2,
-  FileSpreadsheet,
-  FileText,
   Clock,
   Printer,
-  Share2,
   ShieldCheck,
   TrendingUp,
   Layers,
-  ChevronRight,
+  FileText,
 } from "lucide-react";
+import { toast } from "react-hot-toast";
 import StatCard from "../../../components/StatCard";
+import api from "../../../utils/api";
+import { StatCardsSkeleton } from "../../../components/Shared/Skeleton";
 
 export default function Reports() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
+  const [exportingId, setExportingId] = useState(null);
+
+  const { data: summary, isLoading } = useQuery({
+    queryKey: ["reportsSummary"],
+    queryFn: async () => {
+      const res = await api.get("/api/admin/reports/summary");
+      return res.data;
+    },
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
 
   const reportCategories = [
     { id: "all", label: "All Reports" },
@@ -34,80 +44,80 @@ export default function Reports() {
   const reportList = [
     {
       id: "RPT-01",
-      title: "ISO 9001:2015 Complete Annual Surveillance Audit Dossier",
+      exportType: "audit-pack",
+      title: "Complete Annual Surveillance Audit Dossier",
       category: "audit",
       clauses: "Clauses 4.1 to 10.3 Comprehensive",
-      frequency: "Annual / On-Demand",
-      lastGenerated: "2024-10-28",
-      format: "PDF & ZIP",
-      size: "14.2 MB",
+      format: "CSV",
       status: "Audit Ready",
-      description: "Complete compilation of Context, Risk Register, Objectives, MRM Minutes, Audit Schedule, and CAPA logs for external auditors.",
+      description:
+        "Live compilation of Audit Schedules, Findings, and Controlled Documents from MongoDB.",
     },
     {
       id: "RPT-02",
-      title: "Monthly Departmental KPI Performance & Target Variance Report",
+      exportType: "kpi",
+      title: "Monthly KPI Performance & Target Variance Report",
       category: "kpi",
       clauses: "Clause 6.2 & 9.1",
-      frequency: "Monthly",
-      lastGenerated: "2024-10-31",
-      format: "Excel & PDF",
-      size: "2.8 MB",
+      format: "CSV",
       status: "Ready",
-      description: "Aggregated performance breakdown across 6 departments with target achievement percentages and historical trends.",
+      description: `Aggregated performance breakdown across ${
+        summary?.counts?.kpi || 0
+      } live KPI indicators.`,
     },
     {
       id: "RPT-03",
-      title: "Nonconformance (NCR) Trend & Root Cause Pareto Analysis",
+      exportType: "nc",
+      title: "Nonconformance (NCR) & CAPA Analysis Report",
       category: "nc",
       clauses: "Clause 8.7 & 10.2",
-      frequency: "Monthly",
-      lastGenerated: "2024-10-25",
-      format: "PDF",
-      size: "3.4 MB",
+      format: "CSV",
       status: "Ready",
-      description: "Root cause classification (5-Why & Fishbone), recurrence rate, and CAPA resolution cycle time analytics.",
+      description: `Root cause classification and CAPA closure tracking (${
+        summary?.counts?.nc || 0
+      } records).`,
     },
     {
       id: "RPT-04",
-      title: "Approved Supplier Evaluation Scorecard & Rating Summary",
+      exportType: "supplier",
+      title: "Approved Supplier Evaluation Scorecard",
       category: "supplier",
       clauses: "Clause 8.4",
-      frequency: "Quarterly",
-      lastGenerated: "2024-09-30",
-      format: "Excel",
-      size: "1.9 MB",
+      format: "CSV",
       status: "Ready",
-      description: "Quarterly assessment of 24 vendors evaluated on quality acceptance, on-time delivery, and pricing stability.",
+      description: `Evaluation of ${
+        summary?.counts?.supplier || 0
+      } suppliers on quality acceptance and on-time delivery.`,
     },
     {
       id: "RPT-05",
-      title: "Equipment Calibration & Measurement Uncertainty Register",
+      exportType: "calibration",
+      title: "Equipment Calibration & Measurement Register",
       category: "support",
       clauses: "Clause 7.1.5",
-      frequency: "Quarterly",
-      lastGenerated: "2024-10-15",
-      format: "PDF",
-      size: "1.5 MB",
+      format: "CSV",
       status: "Ready",
-      description: "Active calibration records, upcoming due dates, and traceable metrology certificates for all shop floor measuring devices.",
+      description: `Active calibration records (${
+        summary?.counts?.calibration || 0
+      } devices) and due dates.`,
     },
     {
       id: "RPT-06",
-      title: "Employee Training Needs Analysis (TNA) & Competency Matrix",
-      category: "support",
-      clauses: "Clause 7.2",
-      frequency: "Bi-Annual",
-      lastGenerated: "2024-10-01",
-      format: "PDF & Excel",
-      size: "2.1 MB",
+      exportType: "risks",
+      title: "Multi-Standard Risk Assessment Register",
+      category: "audit",
+      clauses: "Clause 6.1 (ISO 9001/14001/45001/22000/27001)",
+      format: "CSV",
       status: "Ready",
-      description: "Staff skills inventory, certified auditor credentials, and training effectiveness evaluation scores.",
+      description: `Complete export of ${
+        summary?.counts?.risks || 0
+      } multi-standard risk assessments.`,
     },
   ];
 
   const filteredReports = reportList.filter((r) => {
-    const matchesCategory = selectedCategory === "all" || r.category === selectedCategory;
+    const matchesCategory =
+      selectedCategory === "all" || r.category === selectedCategory;
     const matchesSearch =
       r.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       r.clauses.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -115,9 +125,33 @@ export default function Reports() {
     return matchesCategory && matchesSearch;
   });
 
+  const handleExport = async (exportType, id = "pack") => {
+    setExportingId(id);
+    try {
+      const res = await api.get(`/api/admin/reports/export/${exportType}`);
+      const { filename, headers, rows } = res.data;
+      const csv = [headers, ...rows]
+        .map((row) =>
+          row.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")
+        )
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success(`Downloaded ${filename}`);
+    } catch {
+      toast.error("Failed to export report");
+    } finally {
+      setExportingId(null);
+    }
+  };
+
   return (
     <div className="w-full space-y-5 pb-8 font-sans text-slate-800">
-      {/* 1. Header Banner */}
       <div className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -126,37 +160,82 @@ export default function Reports() {
                 <FileBarChart2 className="w-6 h-6" />
               </span>
               <h1 className="text-2xl font-bold tracking-tight text-white">
-                Reports & Audit Analytics
+                Reports &amp; Audit Analytics
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur-md border border-white/30 uppercase tracking-wider">
                 Management Intelligence
               </span>
             </div>
             <p className="text-blue-100 text-sm max-w-2xl leading-relaxed">
-              Generate certified compliance dossiers, executive dashboards, KPI trend reports, and surveillance audit packages ready for DAS Certification Body inspectors.
+              Generate live compliance dossiers, KPI trend reports, and surveillance audit packages directly from your ERP database.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
+            <button
+              type="button"
+              disabled={exportingId === "pack"}
+              onClick={() => handleExport("audit-pack", "pack")}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 disabled:opacity-60"
+            >
               <Download className="w-4 h-4" />
-              Download Full Audit Pack (.ZIP)
+              {exportingId === "pack"
+                ? "Exporting..."
+                : "Download Full Audit Pack (.CSV)"}
             </button>
           </div>
         </div>
       </div>
 
-      {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
-        <StatCard title="Total Reports" value={reportList.length} subtitle="Standard Templates" icon={FileText} tone="blue" />
-        <StatCard title="Audit Readiness" value="100%" subtitle="All Clauses Covered" icon={ShieldCheck} tone="emerald" />
-        <StatCard title="Data Freshness" value="Live" subtitle="Synced With ERP" icon={TrendingUp} tone="indigo" />
-        <StatCard title="Export Formats" value="PDF / XLS" subtitle="Multi-format Export" icon={Layers} tone="purple" />
-        <StatCard title="Scheduled Jobs" value="4" subtitle="Auto-emailed" icon={Clock} tone="amber" />
-        <StatCard title="ISO Version" value="9001:2015" subtitle="Certified Structure" icon={ShieldCheck} tone="teal" />
-      </div>
+      {isLoading ? (
+        <StatCardsSkeleton count={6} />
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
+          <StatCard
+            title="Total Reports"
+            value={reportList.length}
+            subtitle="Live Templates"
+            icon={FileText}
+            tone="blue"
+          />
+          <StatCard
+            title="Live ERP Records"
+            value={summary?.totalRecords ?? 0}
+            subtitle="Synced From MongoDB"
+            icon={ShieldCheck}
+            tone="emerald"
+          />
+          <StatCard
+            title="Data Freshness"
+            value="Live"
+            subtitle="Real-Time Query"
+            icon={TrendingUp}
+            tone="indigo"
+          />
+          <StatCard
+            title="Export Formats"
+            value="CSV / Print"
+            subtitle="Instant Download"
+            icon={Layers}
+            tone="purple"
+          />
+          <StatCard
+            title="Active Risks"
+            value={summary?.counts?.risks ?? 0}
+            subtitle="Multi-Standard"
+            icon={Clock}
+            tone="amber"
+          />
+          <StatCard
+            title="Primary Standard"
+            value={summary?.activeStandard || "ISO 9001:2015"}
+            subtitle="Certified Structure"
+            icon={ShieldCheck}
+            tone="teal"
+          />
+        </div>
+      )}
 
-      {/* 3. Search and Category Filter Bar */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -173,6 +252,7 @@ export default function Reports() {
           {reportCategories.map((cat) => (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 selectedCategory === cat.id
@@ -186,7 +266,6 @@ export default function Reports() {
         </div>
       </div>
 
-      {/* 4. Report Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredReports.map((r) => (
           <div
@@ -204,34 +283,45 @@ export default function Reports() {
                 </span>
               </div>
 
-              <h3 className="text-sm font-bold text-slate-900 mb-1 leading-snug">{r.title}</h3>
-              <p className="text-xs text-blue-600 font-medium mb-2">{r.clauses}</p>
-              <p className="text-xs text-slate-600 leading-relaxed mb-4">{r.description}</p>
+              <h3 className="text-sm font-bold text-slate-900 mb-1 leading-snug">
+                {r.title}
+              </h3>
+              <p className="text-xs text-blue-600 font-medium mb-2">
+                {r.clauses}
+              </p>
+              <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                {r.description}
+              </p>
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
               <div>
                 <span className="text-[10px] text-slate-400 block">
-                  Last Generated • Size:
+                  Source • Format:
                 </span>
                 <span className="font-semibold text-slate-700">
-                  {r.lastGenerated} • {r.size} ({r.format})
+                  Live MongoDB • {r.format}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
+                  onClick={() => window.print()}
                   title="Print Report"
                   className="p-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-lg transition"
                 >
                   <Printer className="w-3.5 h-3.5" />
                 </button>
                 <button
-                  title="Download File"
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition shadow-sm"
+                  type="button"
+                  disabled={exportingId === r.id}
+                  onClick={() => handleExport(r.exportType, r.id)}
+                  title="Download CSV"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition shadow-sm disabled:opacity-60"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Export {r.format.split(" ")[0]}
+                  {exportingId === r.id ? "Exporting..." : `Export ${r.format}`}
                 </button>
               </div>
             </div>

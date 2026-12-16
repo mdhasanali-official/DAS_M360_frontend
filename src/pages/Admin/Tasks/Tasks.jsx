@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   CheckSquare,
   Clock,
@@ -6,90 +7,20 @@ import {
   CheckCircle2,
   Plus,
   Search,
-  Filter,
-  Users,
-  Building,
-  Calendar,
   X,
-  ArrowRight,
-  TrendingUp,
+  Trash2,
 } from "lucide-react";
+import { toast } from "react-hot-toast";
 import StatCard from "../../../components/StatCard";
+import { StatCardsSkeleton, TableSkeleton } from "../../../components/Shared/Skeleton";
+import api from "../../../utils/api";
 
 export default function Tasks() {
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("all");
   const [deptFilter, setDeptFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const [taskList, setTaskList] = useState([
-    {
-      id: "TSK-101",
-      title: "Quarterly ISO 9001:2015 Internal Audit Checklist Preparation",
-      assignedTo: "Md. Imran Hossain",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80",
-      department: "Sales & Marketing",
-      dueDate: "2024-11-05",
-      priority: "High",
-      status: "In Progress",
-      progress: 65,
-    },
-    {
-      id: "TSK-102",
-      title: "CNC Spindle Daily Vibration Analysis & Log Verification",
-      assignedTo: "Tanvir Ahmed",
-      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80",
-      department: "Production",
-      dueDate: "2024-10-31",
-      priority: "Medium",
-      status: "Completed",
-      progress: 100,
-    },
-    {
-      id: "TSK-103",
-      title: "Incoming Raw Material Heat-Treatment Chemical Composition Test",
-      assignedTo: "Sadia Rahman",
-      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80",
-      department: "Quality Assurance",
-      dueDate: "2024-10-30",
-      priority: "High",
-      status: "Overdue",
-      progress: 40,
-    },
-    {
-      id: "TSK-104",
-      title: "Supplier ESG & Credit Health Scoring for Tier-1 Vendors",
-      assignedTo: "Kamal Uddin",
-      avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100&auto=format&fit=crop&q=80",
-      department: "Procurement",
-      dueDate: "2024-11-10",
-      priority: "Low",
-      status: "In Progress",
-      progress: 50,
-    },
-    {
-      id: "TSK-105",
-      title: "Annual Training Competency Matrix Refresh & Certificates Upload",
-      assignedTo: "Farhana Islam",
-      avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80",
-      department: "HR & Admin",
-      dueDate: "2024-11-15",
-      priority: "Medium",
-      status: "In Progress",
-      progress: 75,
-    },
-    {
-      id: "TSK-106",
-      title: "Shop Floor Work Instruction (WI-PRD-014) Lamination & Mount",
-      assignedTo: "Rafiqul Islam",
-      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80",
-      department: "Maintenance",
-      dueDate: "2024-10-28",
-      priority: "Medium",
-      status: "Completed",
-      progress: 100,
-    },
-  ]);
 
   const [newTask, setNewTask] = useState({
     title: "",
@@ -99,25 +30,64 @@ export default function Tasks() {
     priority: "Medium",
   });
 
+  const { data, isLoading } = useQuery({
+    queryKey: ["adminTasks"],
+    queryFn: () => api.get("/api/admin/tasks").then((r) => r.data),
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+
+  const taskList = data?.tasks || [];
+
+  const createMutation = useMutation({
+    mutationFn: (payload) => api.post("/api/admin/tasks", payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["adminTasks"] });
+      setIsModalOpen(false);
+      setNewTask({
+        title: "",
+        assignedTo: "Md. Imran Hossain",
+        department: "Sales & Marketing",
+        dueDate: "",
+        priority: "Medium",
+      });
+      toast.success("Task assigned successfully");
+    },
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to assign task"),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }) => api.put(`/api/admin/tasks/${id}`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["adminTasks"] });
+      toast.success("Task status updated");
+    },
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to update task"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => api.delete(`/api/admin/tasks/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["adminTasks"] });
+      toast.success("Task deleted");
+    },
+    onError: (err) => toast.error(err?.response?.data?.message || "Failed to delete task"),
+  });
+
   const handleAddTask = (e) => {
     e.preventDefault();
     if (!newTask.title || !newTask.dueDate) return;
-    const task = {
-      id: `TSK-${taskList.length + 101}`,
-      ...newTask,
-      avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80",
-      status: "In Progress",
-      progress: 0,
+    createMutation.mutate(newTask);
+  };
+
+  const handleCycleStatus = (task) => {
+    const nextMap = {
+      "In Progress": { status: "Completed", progress: 100 },
+      Completed: { status: "Overdue", progress: 40 },
+      Overdue: { status: "In Progress", progress: 50 },
     };
-    setTaskList([task, ...taskList]);
-    setIsModalOpen(false);
-    setNewTask({
-      title: "",
-      assignedTo: "Md. Imran Hossain",
-      department: "Sales & Marketing",
-      dueDate: "",
-      priority: "Medium",
-    });
+    const next = nextMap[task.status] || { status: "Completed", progress: 100 };
+    updateMutation.mutate({ id: task._id, payload: next });
   };
 
   const filteredTasks = taskList.filter((t) => {
@@ -125,14 +95,20 @@ export default function Tasks() {
       t.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       t.assignedTo.toLowerCase().includes(searchTerm.toLowerCase()) ||
       t.id.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || t.status.toLowerCase() === statusFilter.toLowerCase();
+    const matchesStatus =
+      statusFilter === "all" || t.status.toLowerCase() === statusFilter.toLowerCase();
     const matchesDept = deptFilter === "all" || t.department === deptFilter;
     return matchesSearch && matchesStatus && matchesDept;
   });
 
+  const totalCount = taskList.length;
+  const completedCount = taskList.filter((t) => t.status === "Completed").length;
+  const inProgressCount = taskList.filter((t) => t.status === "In Progress").length;
+  const overdueCount = taskList.filter((t) => t.status === "Overdue").length;
+  const resolutionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
   return (
     <div className="w-full space-y-5 pb-8 font-sans text-slate-800">
-      {/* 1. Header Banner */}
       <div className="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -164,154 +140,177 @@ export default function Tasks() {
         </div>
       </div>
 
-      {/* 2. Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
-        <StatCard title="Total Tasks" value="156" subtitle="All Departments" icon={CheckSquare} tone="blue" />
-        <StatCard title="Completed" value="98" subtitle="63% Resolution Rate" icon={CheckCircle2} tone="emerald" />
-        <StatCard title="In Progress" value="46" subtitle="Active Shop Floor" icon={Clock} tone="amber" />
-        <StatCard title="Overdue" value="12" subtitle="Attention Required" icon={AlertCircle} tone="rose" />
-      </div>
-
-      {/* 3. Filter Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search tasks by title, assignee, or ID..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+      {isLoading ? (
+        <div className="space-y-5">
+          <StatCardsSkeleton count={4} />
+          <TableSkeleton rows={6} cols={8} />
         </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-slate-500">Status:</span>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="all">All Status</option>
-              <option value="completed">Completed</option>
-              <option value="in progress">In Progress</option>
-              <option value="overdue">Overdue</option>
-            </select>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+            <StatCard title="Total Tasks" value={String(totalCount)} subtitle="All Departments" icon={CheckSquare} tone="blue" />
+            <StatCard title="Completed" value={String(completedCount)} subtitle={`${resolutionRate}% Resolution Rate`} icon={CheckCircle2} tone="emerald" />
+            <StatCard title="In Progress" value={String(inProgressCount)} subtitle="Active Shop Floor" icon={Clock} tone="amber" />
+            <StatCard title="Overdue" value={String(overdueCount)} subtitle="Attention Required" icon={AlertCircle} tone="rose" />
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-slate-500">Dept:</span>
-            <select
-              value={deptFilter}
-              onChange={(e) => setDeptFilter(e.target.value)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="all">All Departments</option>
-              <option value="Sales & Marketing">Sales & Marketing</option>
-              <option value="Production">Production</option>
-              <option value="Quality Assurance">Quality Assurance</option>
-              <option value="Procurement">Procurement</option>
-              <option value="HR & Admin">HR & Admin</option>
-              <option value="Maintenance">Maintenance</option>
-            </select>
-          </div>
-        </div>
-      </div>
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search tasks by title, assignee, or ID..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
 
-      {/* 4. Tasks Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
-              <tr>
-                <th className="px-4 py-3">Task ID</th>
-                <th className="px-4 py-3">Task Description</th>
-                <th className="px-4 py-3">Assigned To</th>
-                <th className="px-4 py-3">Department</th>
-                <th className="px-4 py-3">Due Date</th>
-                <th className="px-4 py-3">Priority</th>
-                <th className="px-4 py-3">Progress</th>
-                <th className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredTasks.map((t) => (
-                <tr key={t.id} className="hover:bg-slate-50/70 transition">
-                  <td className="px-4 py-3.5 font-bold text-blue-600">{t.id}</td>
-                  <td className="px-4 py-3.5 font-semibold text-slate-900 max-w-sm">
-                    {t.title}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-2">
-                      <img
-                        src={t.avatar}
-                        alt={t.assignedTo}
-                        className="w-6 h-6 rounded-full object-cover border border-slate-200"
-                      />
-                      <span className="font-medium text-slate-800">{t.assignedTo}</span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5 text-slate-700">{t.department}</td>
-                  <td className="px-4 py-3.5 font-medium text-slate-900">{t.dueDate}</td>
-                  <td className="px-4 py-3.5">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        t.priority === "High"
-                          ? "bg-rose-50 text-rose-700 border border-rose-200"
-                          : t.priority === "Medium"
-                          ? "bg-amber-50 text-amber-700 border border-amber-200"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {t.priority}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3.5 w-32">
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            t.progress === 100
-                              ? "bg-emerald-500"
-                              : t.status === "Overdue"
-                              ? "bg-rose-500"
-                              : "bg-blue-600"
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-slate-500">Status:</span>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all">All Status</option>
+                  <option value="completed">Completed</option>
+                  <option value="in progress">In Progress</option>
+                  <option value="overdue">Overdue</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-slate-500">Dept:</span>
+                <select
+                  value={deptFilter}
+                  onChange={(e) => setDeptFilter(e.target.value)}
+                  className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all">All Departments</option>
+                  <option value="Sales & Marketing">Sales & Marketing</option>
+                  <option value="Production">Production</option>
+                  <option value="Quality Assurance">Quality Assurance</option>
+                  <option value="Procurement">Procurement</option>
+                  <option value="HR & Admin">HR & Admin</option>
+                  <option value="Maintenance">Maintenance</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th className="px-4 py-3">Task ID</th>
+                    <th className="px-4 py-3">Task Description</th>
+                    <th className="px-4 py-3">Assigned To</th>
+                    <th className="px-4 py-3">Department</th>
+                    <th className="px-4 py-3">Due Date</th>
+                    <th className="px-4 py-3">Priority</th>
+                    <th className="px-4 py-3">Progress</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredTasks.map((t) => (
+                    <tr key={t._id || t.id} className="hover:bg-slate-50/70 transition">
+                      <td className="px-4 py-3.5 font-bold text-blue-600 whitespace-nowrap">{t.id}</td>
+                      <td className="px-4 py-3.5 font-semibold text-slate-900 max-w-sm">
+                        {t.title}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={t.avatar}
+                            alt={t.assignedTo}
+                            className="w-6 h-6 rounded-full object-cover border border-slate-200"
+                          />
+                          <span className="font-medium text-slate-800 whitespace-nowrap">{t.assignedTo}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-slate-700 whitespace-nowrap">{t.department}</td>
+                      <td className="px-4 py-3.5 font-medium text-slate-900 whitespace-nowrap">{t.dueDate}</td>
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            t.priority === "High"
+                              ? "bg-rose-50 text-rose-700 border border-rose-200"
+                              : t.priority === "Medium"
+                              ? "bg-amber-50 text-amber-700 border border-amber-200"
+                              : "bg-slate-100 text-slate-700"
                           }`}
-                          style={{ width: `${t.progress}%` }}
-                        ></div>
-                      </div>
-                      <span className="text-[10px] font-bold text-slate-600">
-                        {t.progress}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5">
-                    {t.status === "Completed" ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Completed
-                      </span>
-                    ) : t.status === "Overdue" ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                        <AlertCircle className="w-3 h-3" />
-                        Overdue
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                        <Clock className="w-3 h-3" />
-                        In Progress
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                        >
+                          {t.priority}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 w-32">
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${
+                                t.progress === 100
+                                  ? "bg-emerald-500"
+                                  : t.status === "Overdue"
+                                  ? "bg-rose-500"
+                                  : "bg-blue-600"
+                              }`}
+                              style={{ width: `${t.progress}%` }}
+                            ></div>
+                          </div>
+                          <span className="text-[10px] font-bold text-slate-600">
+                            {t.progress}%
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <button
+                          type="button"
+                          onClick={() => handleCycleStatus(t)}
+                          title="Click to cycle status"
+                          className="cursor-pointer"
+                        >
+                          {t.status === "Completed" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                              <CheckCircle2 className="w-3 h-3" />
+                              Completed
+                            </span>
+                          ) : t.status === "Overdue" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                              <AlertCircle className="w-3 h-3" />
+                              Overdue
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                              <Clock className="w-3 h-3" />
+                              In Progress
+                            </span>
+                          )}
+                        </button>
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => deleteMutation.mutate(t._id)}
+                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                          title="Delete task"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
 
-      {/* Add Task Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
@@ -418,9 +417,10 @@ export default function Tasks() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-sm"
+                  disabled={createMutation.isPending}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-sm disabled:opacity-60"
                 >
-                  Assign Task
+                  {createMutation.isPending ? "Assigning..." : "Assign Task"}
                 </button>
               </div>
             </form>

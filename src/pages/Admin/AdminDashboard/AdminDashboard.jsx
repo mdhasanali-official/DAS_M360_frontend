@@ -1,5 +1,11 @@
 import { useState, useEffect, useId } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import api from "../../../utils/api";
+import {
+  StatCardsSkeleton,
+  SectionGridSkeleton,
+} from "../../../components/Shared/Skeleton";
 import {
   Users,
   CheckSquare,
@@ -156,6 +162,18 @@ export default function AdminDashboard() {
   const [searchEmployee, setSearchEmployee] = useState("");
   const [selectedDate, setSelectedDate] = useState(defaultFormattedDate);
   const [now, setNow] = useState(() => new Date());
+
+  const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
+    queryKey: ["executiveDashboard"],
+    queryFn: async () => {
+      const res = await api.get("/api/admin/dashboard-stats");
+      return res.data;
+    },
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+
+  const exec = dashboardData?.executive;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -524,7 +542,7 @@ export default function AdminDashboard() {
   const executiveKpis = [
     {
       title: "Organisation Health",
-      value: "90%",
+      value: `${exec?.organisationHealthPct ?? 90}%`,
       note: "Optimal · IMS Ready",
       noteClass: "text-emerald-700",
       cardClass: "bg-gradient-to-br from-emerald-100/80 via-teal-50/70 to-white border-emerald-200/90 border-t-[3px] border-t-emerald-500",
@@ -535,8 +553,8 @@ export default function AdminDashboard() {
     },
     {
       title: "Compliance Health",
-      value: "92%",
-      note: "↑ +4.2% vs last quarter",
+      value: `${exec?.complianceHealthPct ?? 92}%`,
+      note: "Live PDCA Average",
       noteClass: "text-blue-700",
       cardClass: "bg-gradient-to-br from-blue-100/80 via-blue-50/70 to-white border-blue-200/90 border-t-[3px] border-t-blue-600",
       iconBg: "bg-blue-600 text-white shadow-xs",
@@ -546,8 +564,8 @@ export default function AdminDashboard() {
     },
     {
       title: "Objectives Achievement",
-      value: "87%",
-      note: "↑ +2.8% vs last quarter",
+      value: `${exec?.objectivesAchievementPct ?? 87}%`,
+      note: "Strategic Objectives",
       noteClass: "text-indigo-700",
       cardClass: "bg-gradient-to-br from-indigo-100/80 via-indigo-50/70 to-white border-indigo-200/90 border-t-[3px] border-t-indigo-600",
       iconBg: "bg-indigo-600 text-white shadow-xs",
@@ -557,8 +575,8 @@ export default function AdminDashboard() {
     },
     {
       title: "KPI Achievement",
-      value: "78%",
-      note: "↑ +6% vs last month",
+      value: `${exec?.kpiAchievementPct ?? 78}%`,
+      note: "Live KPIs On Track",
       noteClass: "text-sky-700",
       cardClass: "bg-gradient-to-br from-sky-100/80 via-cyan-50/70 to-white border-sky-200/90 border-t-[3px] border-t-sky-500",
       iconBg: "bg-sky-600 text-white shadow-xs",
@@ -568,8 +586,8 @@ export default function AdminDashboard() {
     },
     {
       title: "Open Risks",
-      value: "18",
-      note: "4 High Priority",
+      value: String(exec?.openRisksCount ?? 0).padStart(2, "0"),
+      note: `${exec?.highPriorityRisksCount ?? 0} High Priority`,
       noteClass: "text-amber-700",
       cardClass: "bg-gradient-to-br from-amber-100/85 via-orange-50/65 to-white border-amber-200/90 border-t-[3px] border-t-amber-500",
       iconBg: "bg-amber-500 text-white shadow-xs",
@@ -579,8 +597,8 @@ export default function AdminDashboard() {
     },
     {
       title: "Overdue Actions",
-      value: "07",
-      note: "2 Need Escalation",
+      value: String(exec?.overdueActionsCount ?? 0).padStart(2, "0"),
+      note: `${exec?.escalationCount ?? 0} MRM Pending`,
       noteClass: "text-rose-700",
       cardClass: "bg-gradient-to-br from-rose-100/80 via-red-50/65 to-white border-rose-200/90 border-t-[3px] border-t-rose-500",
       iconBg: "bg-rose-600 text-white shadow-xs",
@@ -590,8 +608,8 @@ export default function AdminDashboard() {
     },
     {
       title: "Open Audit Findings",
-      value: "08",
-      note: "NC: 4 | OFI: 3 | Obs: 1",
+      value: String(exec?.openAuditFindingsCount ?? 0).padStart(2, "0"),
+      note: `NC: ${exec?.findingsBreakdown?.nc ?? 0} | OFI: ${exec?.findingsBreakdown?.ofi ?? 0} | Obs: ${exec?.findingsBreakdown?.obs ?? 0}`,
       noteClass: "text-purple-700",
       cardClass: "bg-gradient-to-br from-purple-100/80 via-violet-50/65 to-white border-purple-200/90 border-t-[3px] border-t-purple-600",
       iconBg: "bg-purple-600 text-white shadow-xs",
@@ -610,29 +628,16 @@ export default function AdminDashboard() {
     { month: "Nov", actual: 92, target: 92 },
   ];
 
-  const hlsPdcaProgress = [
+  const hlsPdcaProgress = exec?.hlsPdca || [
     { phase: "PLAN", clauses: "4 Context, 5 Leadership, 6 Planning", pct: 82, bar: "bg-blue-600" },
     { phase: "DO", clauses: "7 Support, 8 Operations", pct: 76, bar: "bg-emerald-500" },
     { phase: "CHECK", clauses: "9 Performance Evaluation", pct: 68, bar: "bg-amber-500" },
     { phase: "ACT", clauses: "10 Improvement", pct: 71, bar: "bg-purple-600" },
   ];
 
-  const topObjectives = [
-    { id: 1, title: "Employee Competency", target: "90%", actual: "72%", status: "Delayed", badge: "bg-amber-50 text-amber-700 border-amber-200" },
-    { id: 2, title: "Market Expansion", target: "3 Markets", actual: "1 Market", status: "Delayed", badge: "bg-amber-50 text-amber-700 border-amber-200" },
-    { id: 3, title: "Customer Satisfaction", target: "95%", actual: "91%", status: "At Risk", badge: "bg-rose-50 text-rose-700 border-rose-200" },
-    { id: 4, title: "On-Time Delivery", target: "98%", actual: "94%", status: "On Track", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    { id: 5, title: "Sales Revenue Growth", target: "20%", actual: "18%", status: "On Track", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  ];
+  const topObjectives = exec?.topObjectives || [];
 
-  const managementAttentionAreas = [
-    { count: "03", title: "Delayed Strategic Objectives", desc: "Objectives behind schedule (Competency, Market)", to: "/admin/planning", tone: "border-amber-200/80" },
-    { count: "04", title: "High-Risk Issues", desc: "Critical risks needing action (Supplier, Equipment)", to: "/admin/risks", tone: "border-rose-200/80" },
-    { count: "06", title: "Pending Approvals", desc: "Documents / plans awaiting sign-off", to: "/admin/documents", tone: "border-blue-200/80" },
-    { count: "08", title: "Open Audit Findings", desc: "NC: 4 | OFI: 3 | Observation: 1", to: "/admin/audits", tone: "border-purple-200/80" },
-    { count: "05", title: "Overdue CAPA", desc: "Corrective actions past target date", to: "/admin/improvement", tone: "border-rose-200/80" },
-    { count: "03", title: "Resource Requirements", desc: "Manpower, equipment & training approvals", to: "/admin/resources", tone: "border-sky-200/80" },
-  ];
+  const managementAttentionAreas = exec?.attentionAreas || [];
 
   const recentAlerts = [
     { level: "High", title: "Employee competency objective at 72% (Target: 90%)", time: "2h ago", badge: "bg-rose-50 text-rose-700 border-rose-200" },
@@ -723,8 +728,14 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* 1. PRIME EXECUTIVE KPI SUMMARY CARDS (2 Balanced Rows on Monitors) */}
-      <div className="grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4">
+      {dashboardLoading ? (
+        <div className="space-y-5">
+          <StatCardsSkeleton count={6} />
+          <SectionGridSkeleton cols={3} rows={1} />
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4">
         {executiveKpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
@@ -787,19 +798,27 @@ export default function AdminDashboard() {
 
           <div className="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
             <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-              <div className="text-sm font-bold text-slate-900 tabular-nums">12</div>
+              <div className="text-sm font-bold text-slate-900 tabular-nums">
+                {String(exec?.summaryStrip?.audits ?? 0).padStart(2, "0")}
+              </div>
               <div className="text-[10px] text-slate-500">Audits</div>
             </div>
             <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-              <div className="text-sm font-bold text-rose-600 tabular-nums">04</div>
+              <div className="text-sm font-bold text-rose-600 tabular-nums">
+                {String(exec?.summaryStrip?.openNcs ?? 0).padStart(2, "0")}
+              </div>
               <div className="text-[10px] text-slate-500">Open NCs</div>
             </div>
             <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-              <div className="text-sm font-bold text-blue-600 tabular-nums">06</div>
+              <div className="text-sm font-bold text-blue-600 tabular-nums">
+                {String(exec?.summaryStrip?.capa ?? 0).padStart(2, "0")}
+              </div>
               <div className="text-[10px] text-slate-500">CAPA</div>
             </div>
             <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-              <div className="text-sm font-bold text-emerald-600 tabular-nums">82%</div>
+              <div className="text-sm font-bold text-emerald-600 tabular-nums">
+                {exec?.summaryStrip?.readiness ?? 82}%
+              </div>
               <div className="text-[10px] text-slate-500">Readiness</div>
             </div>
           </div>
@@ -922,6 +941,8 @@ export default function AdminDashboard() {
           ))}
         </div>
       </div>
+        </>
+      )}
 
       {/* 2. PRESERVED STRATEGIC TRAJECTORY CHART & MRM DECISION PIPELINE (SECTION ②) */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
