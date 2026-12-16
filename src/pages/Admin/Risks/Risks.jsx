@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ShieldCheck,
@@ -22,10 +23,16 @@ import {
   ArrowRight,
   SlidersHorizontal,
   FileWarning,
+  Trash2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import StatCard from "../../../components/StatCard";
-import { ISO_STANDARD_META, INITIAL_MULTI_STANDARD_RISKS } from "./riskStandardsData";
+import api from "../../../utils/api";
+import {
+  StatCardsSkeleton,
+  TableSkeleton,
+} from "../../../components/Shared/Skeleton";
+import { ISO_STANDARD_META } from "./riskStandardsData";
 
 const STANDARD_ICONS = {
   iso9001: ShieldCheck,
@@ -99,8 +106,8 @@ const EMPTY_FORM = {
 };
 
 export default function Risks() {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("iso9001");
-  const [standardRisks, setStandardRisks] = useState(INITIAL_MULTI_STANDARD_RISKS);
   const [riskTypeFilter, setRiskTypeFilter] = useState("all");
   const [levelFilter, setLevelFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -108,44 +115,83 @@ export default function Risks() {
   const [selectedRisk, setSelectedRisk] = useState(null);
   const [newRisk, setNewRisk] = useState(EMPTY_FORM);
 
-  const [opportunityList] = useState([
-    {
-      id: "OPP-01",
-      code: "OPP-MKT-01",
-      category: "Market Expansion",
-      title: "Adoption of European CE Mark certification for EU export",
-      potential: "Expand sales pipeline by 35% across Germany and Scandinavia",
-      actionPlan: "Align technical file with EN ISO 12100 & schedule notified body audit",
-      owner: "Sales Director",
-      timeframe: "Q2 2025",
-      status: "Active",
-      roi: "BDT 8.5M Est.",
+  const { data, isLoading } = useQuery({
+    queryKey: ["multiStandardRisks"],
+    queryFn: async () => {
+      const res = await api.get("/api/admin/risks");
+      return res.data;
     },
-    {
-      id: "OPP-02",
-      code: "OPP-PRD-02",
-      category: "Automation",
-      title: "Automated robotic arm insertion for secondary assembly",
-      potential: "Reduce cycle time by 22% and eliminate repetitive operator strain",
-      actionPlan: "Pilot unit installation on Line 2 with local systems integrator",
-      owner: "Operations Head",
-      timeframe: "Q1 2025",
-      status: "In Progress",
-      roi: "BDT 3.2M / Yr",
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+
+  const standardRisks = useMemo(() => {
+    const grouped = {
+      iso9001: [],
+      iso14001: [],
+      iso45001: [],
+      iso22000: [],
+      iso27001: [],
+    };
+    (data?.risks || []).forEach((r) => {
+      const item = { ...r, id: r._id || r.id };
+      if (grouped[r.standard]) {
+        grouped[r.standard].push(item);
+      }
+    });
+    return grouped;
+  }, [data]);
+
+  const opportunityList = useMemo(
+    () => (data?.opportunities || []).map((o) => ({ ...o, id: o._id || o.id })),
+    [data]
+  );
+
+  const createRiskMutation = useMutation({
+    mutationFn: async (payload) => {
+      const res = await api.post("/api/admin/risks", payload);
+      return res.data;
     },
-    {
-      id: "OPP-03",
-      code: "OPP-SLR-03",
-      category: "Sustainability",
-      title: "Rooftop Solar PV installation for green factory rating",
-      potential: "Cut factory electricity costs by 40% and qualify for LEED green tiers",
-      actionPlan: "Feasibility study finalized; vendor quotation under tender evaluation",
-      owner: "Plant Engineer",
-      timeframe: "Q3 2025",
-      status: "Planned",
-      roi: "BDT 4.8M / Yr",
+    onSuccess: (resData, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["multiStandardRisks"] });
+      setActiveTab(vars.standard);
+      setRiskTypeFilter("all");
+      setLevelFilter("all");
+      setIsModalOpen(false);
+      setNewRisk(EMPTY_FORM);
+      toast.success(
+        `${resData.risk?.code || "Risk"} added to ${vars.standard.toUpperCase()} register`
+      );
     },
-  ]);
+    onError: () => toast.error("Failed to save risk assessment"),
+  });
+
+  const updateRiskMutation = useMutation({
+    mutationFn: async ({ id, status }) => {
+      const res = await api.put(`/api/admin/risks/${id}`, { status });
+      return res.data;
+    },
+    onSuccess: (resData) => {
+      queryClient.invalidateQueries({ queryKey: ["multiStandardRisks"] });
+      setSelectedRisk((prev) =>
+        prev ? { ...prev, status: resData.risk.status } : null
+      );
+      toast.success(`${resData.risk.code} marked as ${resData.risk.status}`);
+    },
+    onError: () => toast.error("Failed to update risk status"),
+  });
+
+  const deleteRiskMutation = useMutation({
+    mutationFn: async (id) => {
+      await api.delete(`/api/admin/risks/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["multiStandardRisks"] });
+      setSelectedRisk(null);
+      toast.success("Risk assessment deleted");
+    },
+    onError: () => toast.error("Failed to delete risk"),
+  });
 
   const isIsoTab = activeTab !== "opportunities";
   const currentStandardId = isIsoTab ? activeTab : "iso9001";
@@ -223,31 +269,20 @@ export default function Risks() {
     if (!newRisk.title.trim() || !newRisk.code.trim()) return;
 
     const targetStd = newRisk.targetStandard || "iso9001";
-    const likelihood = Number(newRisk.likelihood) || 3;
-    const impact = Number(newRisk.impact) || 3;
-    const score = likelihood * impact;
-    let level = "Low";
-    if (score >= 15) level = "Critical";
-    else if (score >= 10) level = "High";
-    else if (score >= 5) level = "Medium";
-
-    const residualLikelihood = Math.max(1, likelihood - 2);
-    const residualImpact = Math.max(1, impact - 1);
-    const residualScore = residualLikelihood * residualImpact;
-
     const parsedPlan = newRisk.futurePlanText
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter(Boolean);
 
-    const item = {
-      id: `${targetStd.toUpperCase()}-${Date.now()}`,
+    createRiskMutation.mutate({
+      standard: targetStd,
       code: newRisk.code.trim(),
       category: newRisk.category.trim() || "Operational",
       domainFocus: newRisk.domainFocus.trim() || "Standard Compliance Control",
       title: newRisk.title.trim(),
       cause: newRisk.cause.trim() || "Operational control variance",
-      consequence: newRisk.consequence.trim() || "Process or compliance deviation",
+      consequence:
+        newRisk.consequence.trim() || "Process or compliance deviation",
       whyRisk:
         newRisk.whyRisk.trim() ||
         newRisk.cause.trim() ||
@@ -260,50 +295,29 @@ export default function Risks() {
         parsedPlan.length > 0
           ? parsedPlan
           : [
-              newRisk.mitigation.trim() || "Execute corrective control action plan",
+              newRisk.mitigation.trim() ||
+                "Execute corrective control action plan",
               "Verify control effectiveness in next internal audit",
             ],
-      likelihood,
-      impact,
-      score,
-      level,
+      likelihood: Number(newRisk.likelihood) || 3,
+      impact: Number(newRisk.impact) || 3,
       mitigation:
         newRisk.mitigation.trim() ||
         newRisk.howToImprove.trim() ||
         "Preventive mitigation control",
-      residualLikelihood,
-      residualImpact,
-      residualScore,
       owner: newRisk.owner.trim() || "Process Owner",
       dueDate: newRisk.dueDate || "2025-06-30",
       status: "Mitigating",
-    };
-
-    setStandardRisks((prev) => ({
-      ...prev,
-      [targetStd]: [item, ...(prev[targetStd] || [])],
-    }));
-
-    setActiveTab(targetStd);
-    setRiskTypeFilter("all");
-    setLevelFilter("all");
-    setIsModalOpen(false);
-    setNewRisk(EMPTY_FORM);
-    toast.success(`${item.code} added to ${targetStd.toUpperCase()} register`);
+    });
   };
 
   const handleToggleStatus = (riskItem) => {
-    const nextStatus = riskItem.status === "Controlled" ? "Mitigating" : "Controlled";
-    setStandardRisks((prev) => ({
-      ...prev,
-      [currentStandardId]: (prev[currentStandardId] || []).map((item) =>
-        item.id === riskItem.id ? { ...item, status: nextStatus } : item
-      ),
-    }));
-    setSelectedRisk((prev) =>
-      prev && prev.id === riskItem.id ? { ...prev, status: nextStatus } : prev
-    );
-    toast.success(`${riskItem.code} marked as ${nextStatus}`);
+    const nextStatus =
+      riskItem.status === "Controlled" ? "Mitigating" : "Controlled";
+    updateRiskMutation.mutate({
+      id: riskItem._id || riskItem.id,
+      status: nextStatus,
+    });
   };
 
   const handleExportMatrix = () => {
@@ -390,8 +404,10 @@ export default function Risks() {
         </div>
       </div>
 
-      {/* 2. Dynamic Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+      {isLoading ? (
+        <StatCardsSkeleton count={6} />
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
         <StatCard
           title={`${currentMeta.shortTitle} Risks`}
           value={activeRisks.length}
@@ -435,6 +451,7 @@ export default function Risks() {
           tone="teal"
         />
       </div>
+      )}
 
       {/* 3. Multi-Standard Tab Navigation (2-Row Responsive Grid, Zero Horizontal Scroll) */}
       <div className="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-xs">
@@ -698,6 +715,10 @@ export default function Risks() {
             </div>
           </div>
 
+          {isLoading ? (
+            <TableSkeleton rows={5} cols={7} />
+          ) : (
+            <>
           {/* Mobile & Tablet Cards (< lg) */}
           <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {filteredRisks.length === 0 ? (
@@ -910,6 +931,8 @@ export default function Risks() {
               </table>
             </div>
           </div>
+            </>
+          )}
         </div>
       )}
 
@@ -1152,6 +1175,22 @@ export default function Risks() {
               </div>
 
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      window.confirm(`Delete risk "${selectedRisk.code}"?`)
+                    ) {
+                      deleteRiskMutation.mutate(
+                        selectedRisk._id || selectedRisk.id
+                      );
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete
+                </button>
                 <button
                   type="button"
                   onClick={() => handleToggleStatus(selectedRisk)}

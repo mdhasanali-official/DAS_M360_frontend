@@ -1,9 +1,8 @@
-// pages/Admin/ManageUsers/UserDetails.jsx
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
-import Loading from "../../../components/Shared/Loading";
+import { SettingsSkeleton } from "../../../components/Shared/Skeleton";
 import api from "../../../utils/api";
 
 const UserDetails = () => {
@@ -23,10 +22,24 @@ const UserDetails = () => {
   const user = userData?.user;
 
   const [form, setForm] = useState({
-    name: user?.name || "",
-    email: user?.email || "",
-    isEmailVerified: user?.isEmailVerified || false,
+    name: "",
+    email: "",
+    role: "Staff",
+    department: "Quality Assurance",
+    isEmailVerified: false,
   });
+
+  useEffect(() => {
+    if (user) {
+      setForm({
+        name: user.name || "",
+        email: user.email || "",
+        role: user.role || "Staff",
+        department: user.department || "Quality Assurance",
+        isEmailVerified: Boolean(user.isEmailVerified),
+      });
+    }
+  }, [user]);
 
   const updateMutation = useMutation({
     mutationFn: async (updateData) => {
@@ -34,8 +47,8 @@ const UserDetails = () => {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(["user", id]);
-      queryClient.invalidateQueries(["users"]);
+      queryClient.invalidateQueries({ queryKey: ["user", id] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
       toast.success("User updated successfully!");
     },
     onError: () => {
@@ -49,8 +62,8 @@ const UserDetails = () => {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(["user", id]);
-      queryClient.invalidateQueries(["users"]);
+      queryClient.invalidateQueries({ queryKey: ["user", id] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
       toast.success("User status updated!");
     },
     onError: () => {
@@ -61,6 +74,8 @@ const UserDetails = () => {
   const updateUser = () => {
     updateMutation.mutate({
       name: form.name,
+      role: form.role,
+      department: form.department,
       isEmailVerified: form.isEmailVerified,
     });
   };
@@ -69,7 +84,7 @@ const UserDetails = () => {
     suspendMutation.mutate();
   };
 
-  if (isLoading) return <Loading message="Loading User Details..." />;
+  if (isLoading) return <SettingsSkeleton />;
 
   if (!user) {
     return (
@@ -93,7 +108,7 @@ const UserDetails = () => {
             User Management Panel
           </h1>
           <p className="text-gray-500 text-sm">
-            Manage user profile, email verification & suspension
+            Manage user profile, role, department, email verification &amp; suspension
           </p>
         </div>
 
@@ -129,6 +144,33 @@ const UserDetails = () => {
             />
           </div>
 
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="font-semibold">Role</label>
+              <select
+                className="border rounded px-3 py-2 w-full outline-none mt-1"
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+              >
+                <option value="Staff">Staff</option>
+                <option value="Department Lead">Department Lead</option>
+                <option value="QC Inspector">QC Inspector</option>
+                <option value="ISO Auditor">ISO Auditor</option>
+                <option value="Company Admin">Company Admin</option>
+              </select>
+            </div>
+            <div>
+              <label className="font-semibold">Department</label>
+              <input
+                className="border rounded px-3 py-2 w-full outline-none mt-1"
+                value={form.department}
+                onChange={(e) =>
+                  setForm({ ...form, department: e.target.value })
+                }
+              />
+            </div>
+          </div>
+
           <div>
             <label className="font-semibold">Email Verified</label>
 
@@ -148,7 +190,7 @@ const UserDetails = () => {
                   className={`h-6 w-6 bg-white rounded-full shadow transition ${
                     form.isEmailVerified ? "translate-x-6" : "translate-x-0"
                   }`}
-                ></div>
+                />
               </div>
 
               <span className="text-gray-700">
@@ -181,6 +223,10 @@ const UserDetails = () => {
           </p>
 
           <p>
+            <b>Department:</b> {user.department || "Quality Assurance"}
+          </p>
+
+          <p>
             <b>Joined:</b> {new Date(user.createdAt).toLocaleString()}
           </p>
 
@@ -198,7 +244,7 @@ const UserDetails = () => {
                   className={`h-8 w-8 bg-white rounded-full shadow transition ${
                     user.isSuspended ? "translate-x-8" : "translate-x-0"
                   }`}
-                ></div>
+                />
               </div>
 
               <span className="text-gray-600 text-sm">

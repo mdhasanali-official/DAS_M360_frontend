@@ -1,19 +1,44 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import appLogo from "../../assets/logo.jpeg";
 import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "react-hot-toast";
+import api from "../../utils/api";
 
 export default function Login() {
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("company@dasm360.com");
-  const [password, setPassword] = useState("company123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [branding, setBranding] = useState({
+    logoUrl: "",
+    brandTitle: "DAS M360",
+    brandSubtitle: "Integrated Management System ERP.",
+  });
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/api/settings/public")
+      .then((res) => {
+        if (!active || !res.data) return;
+        setBranding({
+          logoUrl: res.data.logoUrl || "",
+          brandTitle: res.data.brandTitle || "DAS M360",
+          brandSubtitle:
+            res.data.brandSubtitle || "Integrated Management System ERP.",
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!email || !password) {
@@ -23,53 +48,52 @@ export default function Login() {
 
     setIsLoading(true);
 
-    // ফ্রন্টএন্ড মক লগইন (পরবর্তীতে ব্যাকএন্ডের সাথে যুক্ত হবে)
-    setTimeout(() => {
-      const mockUser = {
-        email,
-        name: email.includes("admin") ? "ISO Auditor" : email.includes("imran") ? "Imran Hossain" : "Company Director",
-        role: email.includes("admin") ? "auditor" : "admin",
-        company: "DAS Certified Client",
-      };
+    try {
+      const res = await api.post("/api/admin/login", { email, password });
+      const { token, admin } = res.data;
 
-      localStorage.setItem("userToken", "mock_auth_token_2026");
-      localStorage.setItem("adminToken", "mock_auth_token_2026");
-      localStorage.setItem("userInfo", JSON.stringify(mockUser));
+      localStorage.setItem("adminToken", token);
+      localStorage.setItem("userToken", token);
+      localStorage.setItem("userInfo", JSON.stringify(admin));
 
-      setIsLoading(false);
       toast.success("লগইন সফল হয়েছে!");
       navigate("/admin/dashboard");
-    }, 500);
+    } catch (error) {
+      const msg =
+        error.response?.data?.message || "ইমেইল বা পাসওয়ার্ড সঠিক নয়";
+      toast.error(msg);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen w-full bg-[#f8fafc] flex flex-col justify-between items-center px-4 py-8 sm:py-12 text-slate-800">
       <div className="w-full flex-1 flex flex-col items-center justify-center">
-        {/* লোগো ও হেডার */}
         <div className="text-center mb-8 flex flex-col items-center">
           <div className="px-8 py-4 bg-white rounded-2xl shadow-lg shadow-slate-200/70 border border-slate-200/90 mb-3.5 inline-flex items-center justify-center">
             <img
-              src={appLogo}
-              alt="DAS M360 Management System ERP"
+              src={branding.logoUrl || appLogo}
+              alt={`${branding.brandTitle} Management System ERP`}
               className="h-16 sm:h-20 w-auto object-contain"
             />
           </div>
           <p className="text-xs text-slate-500 font-medium tracking-wide">
-            Integrated Management System ERP.
+            {branding.brandSubtitle}
           </p>
         </div>
 
-        {/* ক্লিন লাইট লগইন কার্ড */}
         <div className="w-full max-w-[420px] bg-white border border-slate-200/90 rounded-2xl shadow-xl shadow-slate-200/60 p-6 sm:p-8">
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-slate-900">Sign in to your account</h2>
+            <h2 className="text-xl font-bold text-slate-900">
+              Sign in to your account
+            </h2>
             <p className="text-xs text-slate-500 mt-1">
               আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email Field */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Email Address
@@ -87,7 +111,6 @@ export default function Login() {
               </div>
             </div>
 
-            {/* Password Field */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-slate-700">
@@ -95,7 +118,12 @@ export default function Login() {
                 </label>
                 <button
                   type="button"
-                  onClick={() => toast("পাসওয়ার্ড রিসেট করতে অ্যাডমিনের সাথে যোগাযোগ করুন", { icon: "ℹ️" })}
+                  onClick={() =>
+                    toast(
+                      "পাসওয়ার্ড রিসেট করতে অ্যাডমিনের সাথে যোগাযোগ করুন",
+                      { icon: "ℹ️" }
+                    )
+                  }
                   className="text-xs text-blue-600 hover:text-blue-700 font-medium"
                 >
                   Forgot password?
@@ -116,12 +144,15 @@ export default function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
                 </button>
               </div>
             </div>
 
-            {/* Remember Me */}
             <div className="flex items-center">
               <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600 select-none">
                 <input
@@ -134,7 +165,6 @@ export default function Login() {
               </label>
             </div>
 
-            {/* Login Button */}
             <button
               type="submit"
               disabled={isLoading}
@@ -149,16 +179,15 @@ export default function Login() {
           </form>
         </div>
 
-        {/* নিচের সিকিউরিটি ও কমপ্লায়েন্স টেক্সট */}
         <div className="mt-6 flex items-center gap-2 text-xs text-slate-500">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>Secure ISO Audit Vault • 256-bit SSL</span>
         </div>
       </div>
 
-      {/* ফুটার */}
       <footer className="w-full text-center text-xs text-slate-400 mt-8">
-        © {new Date().getFullYear()} DAS Certification Group • DAS M360 ERP
+        © {new Date().getFullYear()} DAS Certification Group •{" "}
+        {branding.brandTitle} ERP
       </footer>
     </div>
   );

@@ -1,6 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AdminSidebar from "./AdminSidebar";
+import api from "../../utils/api";
+import {
+  getCachedOrgSettings,
+  setCachedOrgSettings,
+  clearCachedOrgSettings,
+} from "../../utils/orgSettingsCache";
 import {
   Bell,
   Menu,
@@ -58,7 +65,34 @@ const IMS_CLIENT_PRESETS = [
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const mainRef = useRef(null);
+
+  const { data: settingsData } = useQuery({
+    queryKey: ["organizationSettings"],
+    queryFn: async () => {
+      const res = await api.get("/api/admin/settings");
+      setCachedOrgSettings(res.data.settings);
+      return res.data.settings;
+    },
+    initialData: () => getCachedOrgSettings() || undefined,
+    staleTime: 60 * 1000,
+  });
+
+  const standardsMutation = useMutation({
+    mutationFn: async (activeStandards) => {
+      const res = await api.put("/api/admin/settings", { activeStandards });
+      return res.data;
+    },
+    onSuccess: (data) => {
+      if (data?.settings) {
+        setCachedOrgSettings(data.settings);
+        queryClient.setQueryData(["organizationSettings"], data.settings);
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["organizationSettings"] });
+      }
+    },
+  });
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -75,6 +109,20 @@ export default function AdminLayout() {
     }
     return DEFAULT_IMS_STANDARDS;
   });
+
+  useEffect(() => {
+    if (
+      settingsData?.activeStandards &&
+      Array.isArray(settingsData.activeStandards) &&
+      settingsData.activeStandards.length > 0
+    ) {
+      setSelectedStandards(settingsData.activeStandards);
+      localStorage.setItem(
+        "activeImsStandards",
+        JSON.stringify(settingsData.activeStandards)
+      );
+    }
+  }, [settingsData]);
 
   useEffect(() => {
     const handleImsSync = (e) => {
@@ -158,6 +206,7 @@ export default function AdminLayout() {
       if (exists && prev.length === 1) return prev;
       const next = exists ? prev.filter((item) => item !== std) : [...prev, std];
       localStorage.setItem("activeImsStandards", JSON.stringify(next));
+      standardsMutation.mutate(next);
       return next;
     });
   };
@@ -165,6 +214,7 @@ export default function AdminLayout() {
   const applyStandardsPreset = (standards) => {
     setSelectedStandards(standards);
     localStorage.setItem("activeImsStandards", JSON.stringify(standards));
+    standardsMutation.mutate(standards);
     setIsoMenuOpen(false);
   };
 
@@ -172,6 +222,7 @@ export default function AdminLayout() {
     localStorage.removeItem("userToken");
     localStorage.removeItem("adminToken");
     localStorage.removeItem("userInfo");
+    clearCachedOrgSettings();
     toast.success("Logged out");
     navigate("/login");
   };

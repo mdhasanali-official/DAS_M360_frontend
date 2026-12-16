@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
   ChevronUp,
@@ -25,6 +26,15 @@ import {
 } from "lucide-react";
 
 import appLogo from "../../assets/logo.jpeg";
+import api from "../../utils/api";
+import {
+  getCachedOrgSettings,
+  setCachedOrgSettings,
+} from "../../utils/orgSettingsCache";
+import {
+  SidebarBrandSkeleton,
+  SidebarSiteSkeleton,
+} from "../../components/Shared/Skeleton";
 
 const CLIENT_WORKSPACES = [
   {
@@ -140,6 +150,40 @@ export default function AdminSidebar({ closeSidebar }) {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const { data: settingsData, isLoading: settingsLoading } = useQuery({
+    queryKey: ["organizationSettings"],
+    queryFn: async () => {
+      const res = await api.get("/api/admin/settings");
+      setCachedOrgSettings(res.data.settings);
+      return res.data.settings;
+    },
+    initialData: () => getCachedOrgSettings() || undefined,
+    staleTime: 60 * 1000,
+  });
+
+  const workspaceSites = settingsData
+    ? settingsData.sites && settingsData.sites.length > 0
+      ? settingsData.sites.map((s) => ({
+          id: s.siteId || s.id,
+          name: s.name,
+          short: s.short || s.name?.charAt(0)?.toUpperCase() || "H",
+          siteNo: s.siteNo || "Site No: 01",
+          sitesSummary: s.sitesSummary || "1 site",
+          standards: s.standards || settingsData.activeStandards || ["ISO 9001"],
+        }))
+      : [
+          {
+            id: "site-01",
+            name: settingsData.companyName || "Organization",
+            short:
+              (settingsData.companyName || "O").trim().charAt(0).toUpperCase(),
+            siteNo: "Site No: 01",
+            sitesSummary: "1 site",
+            standards: settingsData.activeStandards || ["ISO 9001"],
+          },
+        ]
+    : [];
+
   const [siteMenuOpen, setSiteMenuOpen] = useState(false);
   const navScrollRef = useRef(null);
   const trackRef = useRef(null);
@@ -250,18 +294,33 @@ export default function AdminSidebar({ closeSidebar }) {
     navScrollRef.current?.scrollBy({ top: delta, behavior: "smooth" });
   };
   const [selectedSite, setSelectedSite] = useState(() => {
-    const saved = localStorage.getItem("activeWorkspaceSite");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        const matched = CLIENT_WORKSPACES.find((site) => site.id === parsed?.id);
-        return matched || CLIENT_WORKSPACES[0];
-      } catch {
-        return CLIENT_WORKSPACES[0];
-      }
+    const cached = getCachedOrgSettings();
+    if (cached?.sites?.length > 0) {
+      const first = cached.sites[0];
+      return {
+        id: first.siteId || first.id || "site-01",
+        name: first.name || cached.companyName,
+        short: first.short || (cached.companyName || "O").charAt(0).toUpperCase(),
+        siteNo: first.siteNo || "Site No: 01",
+        sitesSummary: first.sitesSummary || "1 site",
+        standards: first.standards || cached.activeStandards || ["ISO 9001"],
+      };
     }
-    return CLIENT_WORKSPACES[0];
+    return null;
   });
+
+  useEffect(() => {
+    if (workspaceSites.length > 0) {
+      setSelectedSite((prev) => {
+        const matched = prev
+          ? workspaceSites.find((s) => s.id === prev.id)
+          : null;
+        const nextSite = matched || workspaceSites[0];
+        localStorage.setItem("activeWorkspaceSite", JSON.stringify(nextSite));
+        return nextSite;
+      });
+    }
+  }, [settingsData]);
 
   const storedUser = localStorage.getItem("userInfo");
   let currentUser = {
@@ -339,29 +398,33 @@ export default function AdminSidebar({ closeSidebar }) {
     <aside className="w-[272px] lg:w-[248px] xl:w-[264px] h-screen bg-[#0d1526] text-slate-300 flex flex-col border-r border-slate-800/90 select-none">
       {/* Top Brand Header (AS Prime / DAS M360 style) */}
       <div className="px-3.5 py-4 border-b border-slate-800/80 flex items-center justify-between gap-2">
-        <div
-          onClick={() => {
-            navigate("/admin/dashboard");
-            if (closeSidebar) closeSidebar();
-          }}
-          className="flex items-center gap-3 cursor-pointer group min-w-0"
-        >
-          <div className="w-[84px] h-11 rounded-xl bg-white px-2 py-1.5 shadow-md ring-1 ring-white/20 flex items-center justify-center shrink-0 overflow-hidden group-hover:ring-sky-400/70 transition">
-            <img
-              src={appLogo}
-              alt="DAS M360"
-              className="w-full h-full object-contain"
-            />
-          </div>
-          <div className="leading-none min-w-0">
-            <div className="text-[17px] font-bold tracking-tight text-white truncate">
-              DAS M360
+        {settingsLoading || !settingsData ? (
+          <SidebarBrandSkeleton />
+        ) : (
+          <div
+            onClick={() => {
+              navigate("/admin/dashboard");
+              if (closeSidebar) closeSidebar();
+            }}
+            className="flex items-center gap-3 cursor-pointer group min-w-0"
+          >
+            <div className="w-[84px] h-11 rounded-xl bg-white px-2 py-1.5 shadow-md ring-1 ring-white/20 flex items-center justify-center shrink-0 overflow-hidden group-hover:ring-sky-400/70 transition">
+              <img
+                src={settingsData?.logoUrl || appLogo}
+                alt={settingsData?.brandTitle || "DAS M360"}
+                className="w-full h-full object-contain"
+              />
             </div>
-            <div className="text-[8px] font-semibold tracking-[0.09em] text-slate-400 uppercase mt-1 truncate">
-              MANAGEMENT SYSTEM ERP
+            <div className="leading-none min-w-0">
+              <div className="text-[17px] font-bold tracking-tight text-white truncate">
+                {settingsData?.brandTitle || "DAS M360"}
+              </div>
+              <div className="text-[8px] font-semibold tracking-[0.09em] text-slate-400 uppercase mt-1 truncate">
+                {settingsData?.brandSubtitle || "MANAGEMENT SYSTEM ERP"}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {closeSidebar && (
           <button
@@ -375,34 +438,38 @@ export default function AdminSidebar({ closeSidebar }) {
 
       {/* Company & Site No. Selector Card */}
       <div className="px-3 pt-3 pb-1 relative">
-        <button
-          type="button"
-          onClick={() => setSiteMenuOpen((prev) => !prev)}
-          className="w-full p-2.5 rounded-xl bg-[#131e33] hover:bg-[#18253e] border border-slate-700/60 flex items-center justify-between gap-2.5 text-left transition"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#22324d] border border-slate-600/50 flex items-center justify-center text-white font-bold text-sm shrink-0">
-              {selectedSite.short}
-            </div>
-            <div className="min-w-0">
-              <div className="text-[12.5px] font-semibold text-white truncate">
-                {selectedSite.name}
+        {!selectedSite ? (
+          <SidebarSiteSkeleton />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setSiteMenuOpen((prev) => !prev)}
+            className="w-full p-2.5 rounded-xl bg-[#131e33] hover:bg-[#18253e] border border-slate-700/60 flex items-center justify-between gap-2.5 text-left transition"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-[#22324d] border border-slate-600/50 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                {selectedSite.short}
               </div>
-              <div className="text-[11px] text-slate-400 truncate mt-0.5">
-                {selectedSite.siteNo} · {selectedSite.sitesSummary}
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-semibold text-white truncate">
+                  {selectedSite.name}
+                </div>
+                <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                  {selectedSite.siteNo} · {selectedSite.sitesSummary}
+                </div>
               </div>
             </div>
-          </div>
-          <ChevronDown
-            className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
-              siteMenuOpen ? "rotate-180" : ""
-            }`}
-          />
-        </button>
+            <ChevronDown
+              className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                siteMenuOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        )}
 
-        {siteMenuOpen && (
+        {siteMenuOpen && selectedSite && (
           <div className="absolute left-3 right-3 mt-1.5 bg-[#152238] border border-slate-700 rounded-xl shadow-2xl py-1 z-30">
-            {CLIENT_WORKSPACES.map((site) => {
+            {workspaceSites.map((site) => {
               const selected = site.id === selectedSite.id;
               return (
                 <button
