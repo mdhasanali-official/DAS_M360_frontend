@@ -165,6 +165,7 @@ export default function AdminDashboard() {
   const [searchEmployee, setSearchEmployee] = useState("");
   const [selectedDate] = useState(defaultFormattedDate);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
+  const [activeKpiModal, setActiveKpiModal] = useState(null);
   const [now, setNow] = useState(() => new Date());
 
   const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
@@ -351,11 +352,20 @@ export default function AdminDashboard() {
     { month: "Oct", target: 90, achieved: 92 },
   ];
 
+  const orgHealthPct = exec?.organisationHealthPct ?? 0;
+  const orgHealthNote =
+    orgHealthPct >= 85
+      ? "Optimal · IMS Ready"
+      : orgHealthPct >= 65
+      ? "Good · Needs Attention"
+      : "At Risk · Action Needed";
+
   const executiveKpis = [
     {
+      key: "organisation",
       title: "Organisation Health",
-      value: `${exec?.organisationHealthPct ?? 90}%`,
-      note: "Optimal · IMS Ready",
+      value: `${orgHealthPct}%`,
+      note: orgHealthNote,
       noteClass: "text-emerald-700",
       cardClass: "bg-gradient-to-br from-emerald-100/80 via-teal-50/70 to-white border-emerald-200/90 border-t-[3px] border-t-emerald-500",
       iconBg: "bg-emerald-600 text-white shadow-xs",
@@ -364,9 +374,10 @@ export default function AdminDashboard() {
       gridSpan: "col-span-2 sm:col-span-2 lg:col-span-3",
     },
     {
+      key: "compliance",
       title: "Compliance Health",
-      value: `${exec?.complianceHealthPct ?? 92}%`,
-      note: "Live PDCA Average",
+      value: `${exec?.complianceHealthPct ?? 0}%`,
+      note: "7-Pillar ISO Compliance",
       noteClass: "text-blue-700",
       cardClass: "bg-gradient-to-br from-blue-100/80 via-blue-50/70 to-white border-blue-200/90 border-t-[3px] border-t-blue-600",
       iconBg: "bg-blue-600 text-white shadow-xs",
@@ -375,8 +386,9 @@ export default function AdminDashboard() {
       gridSpan: "col-span-1 lg:col-span-3",
     },
     {
+      key: "objectives",
       title: "Objectives Achievement",
-      value: `${exec?.objectivesAchievementPct ?? 87}%`,
+      value: `${exec?.objectivesAchievementPct ?? 0}%`,
       note: "Strategic Objectives",
       noteClass: "text-indigo-700",
       cardClass: "bg-gradient-to-br from-indigo-100/80 via-indigo-50/70 to-white border-indigo-200/90 border-t-[3px] border-t-indigo-600",
@@ -386,8 +398,9 @@ export default function AdminDashboard() {
       gridSpan: "col-span-1 lg:col-span-3",
     },
     {
+      key: "kpi",
       title: "KPI Achievement",
-      value: `${exec?.kpiAchievementPct ?? 78}%`,
+      value: `${exec?.kpiAchievementPct ?? 0}%`,
       note: "Live KPIs On Track",
       noteClass: "text-sky-700",
       cardClass: "bg-gradient-to-br from-sky-100/80 via-cyan-50/70 to-white border-sky-200/90 border-t-[3px] border-t-sky-500",
@@ -397,6 +410,7 @@ export default function AdminDashboard() {
       gridSpan: "col-span-1 lg:col-span-3",
     },
     {
+      key: "risks",
       title: "Open Risks",
       value: String(exec?.openRisksCount ?? 0).padStart(2, "0"),
       note: `${exec?.highPriorityRisksCount ?? 0} High Priority`,
@@ -408,6 +422,7 @@ export default function AdminDashboard() {
       gridSpan: "col-span-1 lg:col-span-4",
     },
     {
+      key: "overdue",
       title: "Overdue Actions",
       value: String(exec?.overdueActionsCount ?? 0).padStart(2, "0"),
       note: `${exec?.escalationCount ?? 0} MRM Pending`,
@@ -419,6 +434,7 @@ export default function AdminDashboard() {
       gridSpan: "col-span-1 lg:col-span-4",
     },
     {
+      key: "findings",
       title: "Open Audit Findings",
       value: String(exec?.openAuditFindingsCount ?? 0).padStart(2, "0"),
       note: `NC: ${exec?.findingsBreakdown?.nc ?? 0} | OFI: ${exec?.findingsBreakdown?.ofi ?? 0} | Obs: ${exec?.findingsBreakdown?.obs ?? 0}`,
@@ -542,25 +558,32 @@ export default function AdminDashboard() {
         {executiveKpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <div
-              key={kpi.title}
-              className={`relative overflow-hidden rounded-xl p-4 sm:p-5 border shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[118px] sm:min-h-[130px] ${kpi.cardClass} ${kpi.gridSpan}`}
+            <button
+              type="button"
+              key={kpi.key}
+              onClick={() => setActiveKpiModal(kpi.key)}
+              className={`group text-left relative overflow-hidden rounded-xl p-4 sm:p-5 border shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[118px] sm:min-h-[130px] cursor-pointer ${kpi.cardClass} ${kpi.gridSpan}`}
             >
               <Icon
                 aria-hidden="true"
                 className={`pointer-events-none absolute -bottom-3 -right-3 w-20 h-20 sm:w-24 sm:h-24 opacity-[0.13] -rotate-12 ${kpi.watermarkClass}`}
               />
-              <div className="relative z-10 flex items-start justify-between gap-2.5">
+              <div className="relative z-10 flex items-start justify-between gap-2.5 w-full">
                 <p className="text-xs font-semibold text-slate-700 leading-snug">{kpi.title}</p>
                 <span className={`w-8 h-8 rounded-lg ${kpi.iconBg} flex items-center justify-center shrink-0`}>
                   <Icon className="w-4 h-4" />
                 </span>
               </div>
-              <div className="relative z-10 mt-3">
+              <div className="relative z-10 mt-3 w-full">
                 <p className="text-2xl sm:text-[28px] font-bold text-slate-900 tabular-nums leading-none">{kpi.value}</p>
-                <p className={`text-[11px] font-semibold mt-2 ${kpi.noteClass}`}>{kpi.note}</p>
+                <div className="flex items-center justify-between gap-2 mt-2">
+                  <p className={`text-[11px] font-semibold ${kpi.noteClass}`}>{kpi.note}</p>
+                  <span className="text-[10px] font-semibold text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                    Details →
+                  </span>
+                </div>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -1821,6 +1844,298 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {activeKpiModal && (() => {
+        const b = exec?.breakdowns || {};
+        const metaMap = {
+          organisation: {
+            title: "Organisation Health Breakdown",
+            subtitle: "Enterprise-wide performance & compliance index",
+            value: `${b.organisationHealth?.score ?? orgHealthPct}%`,
+            headerBg: "from-emerald-600 to-teal-600",
+            formula: b.organisationHealth?.formula || "",
+            route: "/admin/operations",
+            routeLabel: "Open Operations",
+          },
+          compliance: {
+            title: "Compliance Health Breakdown",
+            subtitle: "7-Pillar ISO & HLS PDCA compliance index",
+            value: `${b.complianceHealth?.score ?? exec?.complianceHealthPct ?? 0}%`,
+            headerBg: "from-blue-600 to-indigo-600",
+            formula: b.complianceHealth?.formula || "",
+            route: "/admin/audits",
+            routeLabel: "Open Internal Audits",
+          },
+          objectives: {
+            title: "Objectives Achievement Breakdown",
+            subtitle: `Total ${b.objectives?.total ?? 0} Strategic Objectives`,
+            value: `${b.objectives?.score ?? exec?.objectivesAchievementPct ?? 0}%`,
+            headerBg: "from-indigo-600 to-violet-600",
+            formula: b.objectives?.formula || "",
+            route: "/admin/planning",
+            routeLabel: "Open Planning",
+          },
+          kpi: {
+            title: "KPI Achievement Breakdown",
+            subtitle: `${b.kpis?.onTrack ?? 0} of ${b.kpis?.total ?? 0} KPIs On Track`,
+            value: `${b.kpis?.score ?? exec?.kpiAchievementPct ?? 0}%`,
+            headerBg: "from-sky-600 to-cyan-600",
+            formula: b.kpis?.formula || "",
+            route: "/admin/performance",
+            routeLabel: "Open Performance",
+          },
+          risks: {
+            title: "Open Risks Breakdown",
+            subtitle: `${b.risks?.highCount ?? 0} High/Critical Priority out of ${b.risks?.total ?? 0} total`,
+            value: String(b.risks?.openCount ?? exec?.openRisksCount ?? 0).padStart(2, "0"),
+            headerBg: "from-amber-500 to-orange-600",
+            formula: "All Risk Register entries whose status is not Controlled",
+            route: "/admin/risks",
+            routeLabel: "Open Risk Register",
+          },
+          overdue: {
+            title: "Overdue & Pending Actions Breakdown",
+            subtitle: `Planning: ${b.overdueActions?.planPending ?? 0} · MRM: ${b.overdueActions?.mrmPending ?? 0}`,
+            value: String(b.overdueActions?.count ?? exec?.overdueActionsCount ?? 0).padStart(2, "0"),
+            headerBg: "from-rose-600 to-red-600",
+            formula: "Incomplete Action Plans (Clause 6.2) + Pending MRM Actions (Clause 9.3)",
+            route: "/admin/management-review",
+            routeLabel: "Open Management Review",
+          },
+          findings: {
+            title: "Open Audit Findings Breakdown",
+            subtitle: `NC: ${b.auditFindings?.nc ?? 0} · OFI: ${b.auditFindings?.ofi ?? 0} · Obs: ${b.auditFindings?.obs ?? 0}`,
+            value: String(b.auditFindings?.openCount ?? exec?.openAuditFindingsCount ?? 0).padStart(2, "0"),
+            headerBg: "from-purple-600 to-violet-700",
+            formula: "All Internal Audit Findings not yet Closed & Verified",
+            route: "/admin/audits",
+            routeLabel: "Open Audit Findings",
+          },
+        };
+        const meta = metaMap[activeKpiModal];
+        if (!meta) return null;
+
+        return (
+          <div
+            onClick={() => setActiveKpiModal(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-modal-backdrop"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal-card"
+            >
+              <div className={`bg-gradient-to-r ${meta.headerBg} px-5 py-4 text-white flex items-center justify-between gap-4`}>
+                <div>
+                  <h3 className="text-base font-bold">{meta.title}</h3>
+                  <p className="text-xs text-white/85 mt-0.5">{meta.subtitle}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl font-black tabular-nums bg-white/20 px-3 py-1 rounded-xl">
+                    {meta.value}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveKpiModal(null)}
+                    className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
+                  <span className="font-bold text-slate-800">How it is calculated: </span>
+                  {meta.formula}
+                </div>
+
+                {(activeKpiModal === "organisation" || activeKpiModal === "compliance") && (
+                  <div className="space-y-2.5">
+                    {(activeKpiModal === "organisation"
+                      ? b.organisationHealth?.items || []
+                      : b.complianceHealth?.items || []
+                    ).map((item) => (
+                      <div
+                        key={item.label}
+                        className="p-3 rounded-xl border border-slate-200/80 bg-white hover:border-blue-300 transition"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
+                          <div>
+                            <span className="font-bold text-slate-900">{item.label}</span>
+                            <span className="text-[11px] text-slate-400 ml-2">({item.source})</span>
+                          </div>
+                          <div className="flex items-center gap-2.5">
+                            <span className="font-black text-slate-900 tabular-nums">{item.score}%</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveKpiModal(null);
+                                navigate(item.to);
+                              }}
+                              className="text-[11px] font-semibold text-blue-600 hover:underline"
+                            >
+                              Open →
+                            </button>
+                          </div>
+                        </div>
+                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            style={{ width: `${item.score}%` }}
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              item.score >= 80
+                                ? "bg-emerald-500"
+                                : item.score >= 60
+                                ? "bg-blue-600"
+                                : "bg-amber-500"
+                            }`}
+                          />
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-1.5">{item.detail}</p>
+                      </div>
+                    ))}
+
+                    {activeKpiModal === "organisation" && (
+                      <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-blue-900">
+                            Operational Performance Sub-Metrics (5 Factors)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveKpiModal("compliance")}
+                            className="text-[11px] font-semibold text-blue-700 hover:underline"
+                          >
+                            View Compliance Health →
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {(b.organisationHealth?.operationalSubItems || []).map((sub) => (
+                            <div
+                              key={sub.label}
+                              className="p-2.5 rounded-lg bg-white border border-blue-100 flex items-center justify-between text-xs"
+                            >
+                              <div className="min-w-0 pr-2">
+                                <p className="font-semibold text-slate-800 truncate">{sub.label}</p>
+                                <p className="text-[10px] text-slate-400 truncate">{sub.detail}</p>
+                              </div>
+                              <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded text-[11px] shrink-0">
+                                {sub.rawLabel}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {activeKpiModal === "objectives" && (
+                  <div className="space-y-2">
+                    {(b.objectives?.items || []).map((o, idx) => (
+                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-slate-800 truncate">{o.title}</p>
+                          <p className="text-[11px] text-slate-400">Target: {o.target}</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-bold text-slate-900">{o.actual}</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            {o.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeKpiModal === "kpi" && (
+                  <div className="space-y-2">
+                    {(b.kpis?.items || []).map((k, idx) => (
+                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-slate-800 truncate">{k.title}</p>
+                          <p className="text-[11px] text-slate-400">Target: {k.target} · Actual: {k.actual}</p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+                          {k.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeKpiModal === "risks" && (
+                  <div className="space-y-2">
+                    {(b.risks?.items || []).map((r, idx) => (
+                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-slate-800 truncate">{r.title}</p>
+                          <p className="text-[11px] text-slate-400">{r.standard} · {r.status}</p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                          {r.level}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeKpiModal === "overdue" && (
+                  <div className="space-y-2">
+                    {(b.overdueActions?.items || []).map((a, idx) => (
+                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-slate-800 truncate">{a.title}</p>
+                          <p className="text-[11px] text-slate-400">{a.source} · Due: {a.dueDate}</p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                          {a.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeKpiModal === "findings" && (
+                  <div className="space-y-2">
+                    {(b.auditFindings?.items || []).map((f, idx) => (
+                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-slate-800 truncate">{f.title}</p>
+                          <p className="text-[11px] text-slate-400">Type: {f.type}</p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0">
+                          {f.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveKpiModal(null);
+                    navigate(meta.route);
+                  }}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition"
+                >
+                  {meta.routeLabel} →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveKpiModal(null)}
+                  className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold transition"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

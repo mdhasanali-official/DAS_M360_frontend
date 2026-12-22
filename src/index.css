@@ -70,3 +70,31 @@
 .animate-twinkle {
   animation: twinkleStar 2.6s ease-in-out infinite;
 }
+
+@keyframes modalBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes modalCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 0.2s ease-out both;
+}
+
+.animate-modal-card {
+  animation: modalCardIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
