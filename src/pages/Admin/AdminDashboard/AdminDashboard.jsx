@@ -1782,8 +1782,8 @@ export default function AdminDashboard() {
       )}
 
       {selectedEmployee && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-modal-backdrop">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-modal-card">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
                 <img
@@ -1922,80 +1922,92 @@ export default function AdminDashboard() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal-card"
+              className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal-card"
             >
-              <div className={`bg-gradient-to-r ${meta.headerBg} px-5 py-4 text-white flex items-center justify-between gap-4`}>
+              <div className={`bg-gradient-to-r ${meta.headerBg} px-6 py-5 text-white flex items-center justify-between gap-4`}>
                 <div>
-                  <h3 className="text-base font-bold">{meta.title}</h3>
-                  <p className="text-xs text-white/85 mt-0.5">{meta.subtitle}</p>
+                  <h3 className="text-lg font-bold tracking-tight">{meta.title}</h3>
+                  <p className="text-xs text-white/90 mt-0.5">{meta.subtitle}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-black tabular-nums bg-white/20 px-3 py-1 rounded-xl">
+                  <span className="text-3xl font-black tabular-nums bg-white/20 backdrop-blur-xs px-4 py-1.5 rounded-xl border border-white/25">
                     {meta.value}
                   </span>
                   <button
                     type="button"
                     onClick={() => setActiveKpiModal(null)}
-                    className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition"
+                    className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>
 
-              <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
-                  <span className="font-bold text-slate-800">How it is calculated: </span>
+              <div className="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+                  <span className="font-bold text-slate-900">How it is calculated: </span>
                   {meta.formula}
                 </div>
 
                 {(activeKpiModal === "organisation" || activeKpiModal === "compliance") && (
-                  <div className="space-y-2.5">
-                    {(activeKpiModal === "organisation"
-                      ? b.organisationHealth?.items || []
-                      : b.complianceHealth?.items || []
-                    ).map((item) => (
-                      <div
-                        key={item.label}
-                        className="p-3 rounded-xl border border-slate-200/80 bg-white hover:border-blue-300 transition"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
-                          <div>
-                            <span className="font-bold text-slate-900">{item.label}</span>
-                            <span className="text-[11px] text-slate-400 ml-2">({item.source})</span>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {(activeKpiModal === "organisation"
+                        ? b.organisationHealth?.items || []
+                        : b.complianceHealth?.items || []
+                      ).map((item) => (
+                        <div
+                          key={item.label}
+                          className="p-4 rounded-xl border border-slate-200/80 bg-white hover:border-blue-300 hover:shadow-xs transition"
+                        >
+                          <div className="flex items-start justify-between gap-2 text-xs mb-2">
+                            <div>
+                              <span className="font-bold text-slate-900 block">{item.label}</span>
+                              <span className="text-[11px] text-slate-400">{item.source}</span>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span
+                                className={`px-2 py-0.5 rounded-md font-black text-xs tabular-nums ${
+                                  item.score >= 80
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : item.score >= 60
+                                    ? "bg-blue-50 text-blue-700"
+                                    : "bg-amber-50 text-amber-700"
+                                }`}
+                              >
+                                {item.score}%
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveKpiModal(null);
+                                  navigate(item.to);
+                                }}
+                                className="text-[11px] font-semibold text-blue-600 hover:underline"
+                              >
+                                Open →
+                              </button>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2.5">
-                            <span className="font-black text-slate-900 tabular-nums">{item.score}%</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveKpiModal(null);
-                                navigate(item.to);
-                              }}
-                              className="text-[11px] font-semibold text-blue-600 hover:underline"
-                            >
-                              Open →
-                            </button>
+                          <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div
+                              style={{ width: `${item.score}%` }}
+                              className={`h-full rounded-full transition-all duration-500 ${
+                                item.score >= 80
+                                  ? "bg-emerald-500"
+                                  : item.score >= 60
+                                  ? "bg-blue-600"
+                                  : "bg-amber-500"
+                              }`}
+                            />
                           </div>
+                          <p className="text-[11px] text-slate-500 mt-2">{item.detail}</p>
                         </div>
-                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                          <div
-                            style={{ width: `${item.score}%` }}
-                            className={`h-full rounded-full transition-all duration-500 ${
-                              item.score >= 80
-                                ? "bg-emerald-500"
-                                : item.score >= 60
-                                ? "bg-blue-600"
-                                : "bg-amber-500"
-                            }`}
-                          />
-                        </div>
-                        <p className="text-[11px] text-slate-500 mt-1.5">{item.detail}</p>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
 
                     {activeKpiModal === "organisation" && (
-                      <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-2.5">
+                      <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-3">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-blue-900">
                             Operational Performance Sub-Metrics (5 Factors)
@@ -2008,19 +2020,25 @@ export default function AdminDashboard() {
                             View Compliance Health →
                           </button>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                           {(b.organisationHealth?.operationalSubItems || []).map((sub) => (
                             <div
                               key={sub.label}
-                              className="p-2.5 rounded-lg bg-white border border-blue-100 flex items-center justify-between text-xs"
+                              className="p-3 rounded-lg bg-white border border-blue-100 space-y-1.5 text-xs"
                             >
-                              <div className="min-w-0 pr-2">
+                              <div className="flex items-center justify-between gap-2">
                                 <p className="font-semibold text-slate-800 truncate">{sub.label}</p>
-                                <p className="text-[10px] text-slate-400 truncate">{sub.detail}</p>
+                                <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded text-[11px] shrink-0">
+                                  {sub.rawLabel}
+                                </span>
                               </div>
-                              <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded text-[11px] shrink-0">
-                                {sub.rawLabel}
-                              </span>
+                              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div
+                                  style={{ width: `${sub.score}%` }}
+                                  className="h-full bg-blue-600 rounded-full"
+                                />
+                              </div>
+                              <p className="text-[10px] text-slate-400 truncate">{sub.detail}</p>
                             </div>
                           ))}
                         </div>
@@ -2030,9 +2048,9 @@ export default function AdminDashboard() {
                 )}
 
                 {activeKpiModal === "objectives" && (
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {(b.objectives?.items || []).map((o, idx) => (
-                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                      <div key={idx} className="p-3 rounded-xl border border-slate-200/80 flex items-center justify-between text-xs bg-white">
                         <div className="min-w-0 pr-2">
                           <p className="font-semibold text-slate-800 truncate">{o.title}</p>
                           <p className="text-[11px] text-slate-400">Target: {o.target}</p>
@@ -2049,9 +2067,9 @@ export default function AdminDashboard() {
                 )}
 
                 {activeKpiModal === "kpi" && (
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {(b.kpis?.items || []).map((k, idx) => (
-                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                      <div key={idx} className="p-3 rounded-xl border border-slate-200/80 flex items-center justify-between text-xs bg-white">
                         <div className="min-w-0 pr-2">
                           <p className="font-semibold text-slate-800 truncate">{k.title}</p>
                           <p className="text-[11px] text-slate-400">Target: {k.target} · Actual: {k.actual}</p>
@@ -2065,9 +2083,9 @@ export default function AdminDashboard() {
                 )}
 
                 {activeKpiModal === "risks" && (
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {(b.risks?.items || []).map((r, idx) => (
-                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                      <div key={idx} className="p-3 rounded-xl border border-slate-200/80 flex items-center justify-between text-xs bg-white">
                         <div className="min-w-0 pr-2">
                           <p className="font-semibold text-slate-800 truncate">{r.title}</p>
                           <p className="text-[11px] text-slate-400">{r.standard} · {r.status}</p>
@@ -2081,9 +2099,9 @@ export default function AdminDashboard() {
                 )}
 
                 {activeKpiModal === "overdue" && (
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {(b.overdueActions?.items || []).map((a, idx) => (
-                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                      <div key={idx} className="p-3 rounded-xl border border-slate-200/80 flex items-center justify-between text-xs bg-white">
                         <div className="min-w-0 pr-2">
                           <p className="font-semibold text-slate-800 truncate">{a.title}</p>
                           <p className="text-[11px] text-slate-400">{a.source} · Due: {a.dueDate}</p>
@@ -2097,9 +2115,9 @@ export default function AdminDashboard() {
                 )}
 
                 {activeKpiModal === "findings" && (
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {(b.auditFindings?.items || []).map((f, idx) => (
-                      <div key={idx} className="p-2.5 rounded-lg border border-slate-200/80 flex items-center justify-between text-xs">
+                      <div key={idx} className="p-3 rounded-xl border border-slate-200/80 flex items-center justify-between text-xs bg-white">
                         <div className="min-w-0 pr-2">
                           <p className="font-semibold text-slate-800 truncate">{f.title}</p>
                           <p className="text-[11px] text-slate-400">Type: {f.type}</p>
